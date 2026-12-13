@@ -11,13 +11,15 @@ import subprocess
 import sys
 import time
 
+# One cache for the whole project: run_qwen.py at the root downloads into the same folder.
 ROOT = Path(__file__).resolve().parent
-os.environ["HF_HOME"] = str(ROOT / "hf_cache")
-MODEL_ID = "Qwen/Qwen3-1.7B"
-REVISION = "70d244cc86ccca08cf5af4e1e306ecf908b1ad5e"
+PROJECT_DIR = ROOT.parent
+os.environ["HF_HOME"] = str(PROJECT_DIR / "hf_cache")
+DEFAULT_MODEL = "Qwen/Qwen3-1.7B"
+DEFAULT_REVISION = "70d244cc86ccca08cf5af4e1e306ecf908b1ad5e"
 REPEATS = 3
 MAX_NEW_TOKENS = 128
-RESULTS = ROOT / "pilot_results"
+DEFAULT_OUTPUT = ROOT / "pilot_results"
 TEXT = (
     "Заказ №70431 оформлен 12.10.2026. В заказе было 2 товара по 740,25 рубля, "
     "общая стоимость товаров — 1480,50 рубля. Доставка оплачена отдельно: "
@@ -70,17 +72,18 @@ def evaluate(answer, expected):
             "format_ok": bool(format_ok), "fields": fields}
 
 
-def worker(bits):
+def worker(bits, model_id, revision, results_dir):
     import torch
     from transformers import AutoModelForCausalLM, AutoTokenizer, BitsAndBytesConfig
 
     if not torch.cuda.is_available():
         raise SystemExit("CUDA недоступна: проверь драйвер и установку PyTorch.")
+    results_dir.mkdir(parents=True, exist_ok=True)
     print(f"\nЗагрузка {bits}-битной конфигурации...", flush=True)
     torch.manual_seed(42)
-    tokenizer = AutoTokenizer.from_pretrained(MODEL_ID, revision=REVISION)
+    tokenizer = AutoTokenizer.from_pretrained(model_id, revision=revision)
     kwargs = dict(
-        revision=REVISION,
+        revision=revision,
         torch_dtype=torch.float16,
         device_map={"": 0},
         attn_implementation="sdpa",
@@ -98,7 +101,7 @@ def worker(bits):
             bnb_4bit_compute_dtype=torch.float16,
             bnb_4bit_use_double_quant=False,
         )
-    model = AutoModelForCausalLM.from_pretrained(MODEL_ID, **kwargs)
+    model = AutoModelForCausalLM.from_pretrained(model_id, **kwargs)
     model.eval()
     model.generation_config.do_sample = False
     for key in ("temperature", "top_p", "top_k", "min_p"):
@@ -106,8 +109,11 @@ def worker(bits):
     if any(p.device.type != "cuda" for p in model.parameters()):
         raise RuntimeError("Часть модели оказалась вне GPU; сравнение остановлено.")
 
+    # A branch such as "main" moves between runs; the commit it resolved to does not.
+    commit = getattr(model.config, "_commit_hash", None)
     report = {
-        "model": MODEL_ID, "revision": REVISION, "bits": bits,
+        "model": model_id, "revision": commit or revision,
+        "revision_requested": revision, "bits": bits,
         "device": torch.cuda.get_device_name(0), "cuda": torch.version.cuda,
         "versions": {name: importlib.metadata.version(name) for name in
                      ("torch", "transformers", "accelerate", "bitsandbytes")},
@@ -173,24 +179,37 @@ def worker(bits):
         print("Пик памяти тензоров, MiB:", round(max(r["peak_allocated_bytes"] for r in runs) / 2**20, 1))
         print("Медиана времени, с:", round(statistics.median(r["seconds"] for r in runs), 3), flush=True)
         del inputs
-    RESULTS.mkdir(exist_ok=True)
-    (RESULTS / f"pilot_{bits}bit.json").write_text(
-        json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8"
-    )
+    path = results_dir / f"pilot_{bits}bit.json"
+    path.write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
+    print(f"\nМодель: {model_id}, ревизия: {report['revision']}")
+    print("Результаты:", path)
 
 
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--bits", type=int, choices=[16, 8, 4])
+    parser.add_argument("--model", default=DEFAULT_MODEL,
+                        help="модель на Hugging Face (по умолчанию %(default)s)")
+    parser.add_argument("--revision", help="тег, ветка или commit; по умолчанию commit "
+                        "из скрипта для базовой модели и main для остальных")
+    parser.add_argument("--output", type=Path, default=DEFAULT_OUTPUT,
+                        help="папка для pilot_<bits>bit.json и summary.json "
+                             "(по умолчанию pilot/pilot_results)")
     args = parser.parse_args()
+    # The pinned commit belongs to the default model only.
+    revision = args.revision or (DEFAULT_REVISION if args.model == DEFAULT_MODEL else "main")
     if args.bits is not None:
-        worker(args.bits)
+        worker(args.bits, args.model, revision, args.output)
         return
     print("Один текст, две задачи. Каждый вариант — в отдельном процессе.", flush=True)
     for bits in [16, 8, 4]:
-        subprocess.run([sys.executable, str(Path(__file__).resolve()), "--bits", str(bits)], check=True)
-    reports = {bits: json.loads((RESULTS / f"pilot_{bits}bit.json").read_text(encoding="utf-8"))
+        subprocess.run([sys.executable, str(Path(__file__).resolve()), "--bits", str(bits),
+                        "--model", args.model, "--revision", revision,
+                        "--output", str(args.output)], check=True)
+    reports = {bits: json.loads((args.output / f"pilot_{bits}bit.json").read_text(encoding="utf-8"))
                for bits in [16, 8, 4]}
+    if len({(report["model"], report["revision"]) for report in reports.values()}) != 1:
+        raise SystemExit("В папке отчёты разных моделей или ревизий: сравнение остановлено.")
     print("\nИТОГ ПИЛОТА")
     summary = []
     for index, task in enumerate(TASKS):
@@ -205,8 +224,8 @@ def main():
                    "tensor_memory_saving_pct": round(100 * (1 - peak / baseline), 1)}
             summary.append(row)
             print(json.dumps(row, ensure_ascii=False))
-    (RESULTS / "summary.json").write_text(json.dumps(summary, ensure_ascii=False, indent=2), encoding="utf-8")
-    print("\nРезультаты:", RESULTS)
+    (args.output / "summary.json").write_text(json.dumps(summary, ensure_ascii=False, indent=2), encoding="utf-8")
+    print("\nРезультаты:", args.output)
     print("Повторы измеряют ресурсы. Это всё ещё один текст, а не три независимых примера.")
     print("Память — тензоры PyTorch; память драйвера и некоторые внешние выделения не учтены.")
     print("H1 и H2 по этому пилоту не подтверждаются и не опровергаются.")
