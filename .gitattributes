@@ -1,0 +1,3 @@
+# Keep line endings identical on every machine: verify_task_sets.py compares
+# rebuilt files with the committed ones byte for byte.
+* text=auto eol=lf

@@ -1,0 +1,50 @@
+[
+  {
+    "task": "classification",
+    "bits": 16,
+    "correct_in_all_repeats": true,
+    "peak_allocated_mib": 3324.2,
+    "median_seconds": 0.55,
+    "tensor_memory_saving_pct": 0.0
+  },
+  {
+    "task": "classification",
+    "bits": 8,
+    "correct_in_all_repeats": true,
+    "peak_allocated_mib": 2070.3,
+    "median_seconds": 1.563,
+    "tensor_memory_saving_pct": 37.7
+  },
+  {
+    "task": "classification",
+    "bits": 4,
+    "correct_in_all_repeats": true,
+    "peak_allocated_mib": 1408.6,
+    "median_seconds": 0.551,
+    "tensor_memory_saving_pct": 57.6
+  },
+  {
+    "task": "extraction",
+    "bits": 16,
+    "correct_in_all_repeats": true,
+    "peak_allocated_mib": 3330.2,
+    "median_seconds": 1.649,
+    "tensor_memory_saving_pct": 0.0
+  },
+  {
+    "task": "extraction",
+    "bits": 8,
+    "correct_in_all_repeats": true,
+    "peak_allocated_mib": 2075.8,
+    "median_seconds": 5.205,
+    "tensor_memory_saving_pct": 37.7
+  },
+  {
+    "task": "extraction",
+    "bits": 4,
+    "correct_in_all_repeats": true,
+    "peak_allocated_mib": 1412.9,
+    "median_seconds": 2.23,
+    "tensor_memory_saving_pct": 57.6
+  }
+]

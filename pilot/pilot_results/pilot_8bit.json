@@ -1,0 +1,153 @@
+{
+  "model": "Qwen/Qwen3-1.7B",
+  "revision": "70d244cc86ccca08cf5af4e1e306ecf908b1ad5e",
+  "bits": 8,
+  "device": "NVIDIA GeForce RTX 3050",
+  "cuda": "11.8",
+  "versions": {
+    "torch": "2.7.1+cu118",
+    "transformers": "4.57.1",
+    "accelerate": "1.15.0",
+    "bitsandbytes": "0.48.2"
+  },
+  "quantization": {
+    "quant_method": "bitsandbytes",
+    "_load_in_8bit": true,
+    "_load_in_4bit": false,
+    "llm_int8_threshold": 6.0,
+    "llm_int8_skip_modules": null,
+    "llm_int8_enable_fp32_cpu_offload": false,
+    "llm_int8_has_fp16_weight": false,
+    "bnb_4bit_quant_type": "fp4",
+    "bnb_4bit_use_double_quant": false,
+    "bnb_4bit_compute_dtype": "float32",
+    "bnb_4bit_quant_storage": "uint8",
+    "load_in_4bit": false,
+    "load_in_8bit": true
+  },
+  "protocol": {
+    "repeats": 3,
+    "warmups_per_task": 1,
+    "max_new_tokens": 128,
+    "do_sample": false,
+    "enable_thinking": false,
+    "attention": "sdpa",
+    "memory_metric": "torch.cuda.max_memory_allocated (total live tensors, bytes)",
+    "note": "One source text only. No statistical hypothesis test."
+  },
+  "source_text": "Заказ №70431 оформлен 12.10.2026. В заказе было 2 товара по 740,25 рубля, общая стоимость товаров — 1480,50 рубля. Доставка оплачена отдельно: 199 рублей. Заказ уже получил, но товары не подошли. Хочу вернуть оба товара и получить деньги за них обратно.",
+  "tasks": [
+    {
+      "name": "classification",
+      "prompt": "Определи основную цель обращения. Выбери одну категорию: оплата, доставка, возврат. Верни только JSON без пояснений и без Markdown: {\"category\": \"название категории\"}.\nОбращение:\nЗаказ №70431 оформлен 12.10.2026. В заказе было 2 товара по 740,25 рубля, общая стоимость товаров — 1480,50 рубля. Доставка оплачена отдельно: 199 рублей. Заказ уже получил, но товары не подошли. Хочу вернуть оба товара и получить деньги за них обратно.",
+      "expected": {
+        "category": "возврат"
+      },
+      "input_tokens": 172,
+      "runs": [
+        {
+          "repeat": 1,
+          "answer": "{\"category\": \"возврат\"}",
+          "seconds": 1.563076700000238,
+          "peak_allocated_bytes": 2170893824,
+          "peak_reserved_bytes": 3380609024,
+          "output_tokens": 9,
+          "hit_token_limit": false,
+          "correct": true,
+          "format_ok": true,
+          "fields": {
+            "category": true
+          }
+        },
+        {
+          "repeat": 2,
+          "answer": "{\"category\": \"возврат\"}",
+          "seconds": 1.5904070000033244,
+          "peak_allocated_bytes": 2170893824,
+          "peak_reserved_bytes": 3380609024,
+          "output_tokens": 9,
+          "hit_token_limit": false,
+          "correct": true,
+          "format_ok": true,
+          "fields": {
+            "category": true
+          }
+        },
+        {
+          "repeat": 3,
+          "answer": "{\"category\": \"возврат\"}",
+          "seconds": 1.5064615000010235,
+          "peak_allocated_bytes": 2170893824,
+          "peak_reserved_bytes": 3382706176,
+          "output_tokens": 9,
+          "hit_token_limit": false,
+          "correct": true,
+          "format_ok": true,
+          "fields": {
+            "category": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "extraction",
+      "prompt": "Извлеки общую стоимость товаров без доставки (amount_rub), число товаров в исходном заказе (item_count) и стоимость доставки (delivery_rub). Верни только JSON с этими тремя ключами, без пояснений и без Markdown. Все значения — JSON-числа; для дробной части используй точку.\nОбращение:\nЗаказ №70431 оформлен 12.10.2026. В заказе было 2 товара по 740,25 рубля, общая стоимость товаров — 1480,50 рубля. Доставка оплачена отдельно: 199 рублей. Заказ уже получил, но товары не подошли. Хочу вернуть оба товара и получить деньги за них обратно.",
+      "expected": {
+        "amount_rub": 1480.5,
+        "item_count": 2,
+        "delivery_rub": 199
+      },
+      "input_tokens": 201,
+      "runs": [
+        {
+          "repeat": 1,
+          "answer": "{\"amount_rub\": 1480.5, \"item_count\": 2, \"delivery_rub\": 199}",
+          "seconds": 5.205484099999012,
+          "peak_allocated_bytes": 2176610816,
+          "peak_reserved_bytes": 3386900480,
+          "output_tokens": 31,
+          "hit_token_limit": false,
+          "correct": true,
+          "format_ok": true,
+          "fields": {
+            "amount_rub": true,
+            "item_count": true,
+            "delivery_rub": true
+          }
+        },
+        {
+          "repeat": 2,
+          "answer": "{\"amount_rub\": 1480.5, \"item_count\": 2, \"delivery_rub\": 199}",
+          "seconds": 5.570798400000058,
+          "peak_allocated_bytes": 2176610816,
+          "peak_reserved_bytes": 3386900480,
+          "output_tokens": 31,
+          "hit_token_limit": false,
+          "correct": true,
+          "format_ok": true,
+          "fields": {
+            "amount_rub": true,
+            "item_count": true,
+            "delivery_rub": true
+          }
+        },
+        {
+          "repeat": 3,
+          "answer": "{\"amount_rub\": 1480.5, \"item_count\": 2, \"delivery_rub\": 199}",
+          "seconds": 5.014469500001724,
+          "peak_allocated_bytes": 2176610816,
+          "peak_reserved_bytes": 3386900480,
+          "output_tokens": 31,
+          "hit_token_limit": false,
+          "correct": true,
+          "format_ok": true,
+          "fields": {
+            "amount_rub": true,
+            "item_count": true,
+            "delivery_rub": true
+          }
+        }
+      ]
+    }
+  ]
+}

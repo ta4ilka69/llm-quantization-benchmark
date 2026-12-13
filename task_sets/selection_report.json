@@ -1,0 +1,1375 @@
+{
+  "seed": 42,
+  "derived_seeds": {
+    "mbpp": 2746317213,
+    "mmlu": 478163327
+  },
+  "built_utc": "2026-12-13T12:58:00Z",
+  "selection_rule": "Only properties of the tasks decide eligibility: the reference solution must pass its own tests twice, a wrong stub must fail them, and the code must not use input(), files, non-stdlib or clock/random modules. Model answers are never used. The sample is drawn with a fixed seed from the eligible tasks.",
+  "manual_exclusions_file": "task_sets/_build/manual_exclusions.json",
+  "mbpp": {
+    "source": {
+      "dataset": "google-research-datasets/mbpp",
+      "revision": "4bb6404fdc6cacfda99d4ac4205087b89d32030c",
+      "config": "sanitized",
+      "split": "test",
+      "license": "CC-BY-4.0"
+    },
+    "raw_file_sha256": "5274e3c445b14e36f6f04d410cb38561cf6bc5e9ed2d24672aca5807a8714747",
+    "rows_in_split": 257,
+    "eligible_after_checks": 217,
+    "excluded": [
+      {
+        "task_id": 16,
+        "reason": "manual_review: Условие говорит «содержит», а тесты требуют полного совпадения: для 'Aaab_abbbc' решение через поиск подстроки возвращает True, тест ждёт False."
+      },
+      {
+        "task_id": 63,
+        "reason": "manual_review: Тесты требуют абсолютную разность; прочтение «b минус a» проваливает первый тест."
+      },
+      {
+        "task_id": 66,
+        "reason": "manual_review: Эталон считает ноль положительным числом и на списках с нулём расходится с независимым решением."
+      },
+      {
+        "task_id": 69,
+        "reason": "manual_review: Эталон выходит за границы списка (IndexError), когда совпадение начинается в его конце."
+      },
+      {
+        "task_id": 71,
+        "reason": "manual_review: Эталон (comb sort) на части списков возвращает неотсортированный результат, например [-18, -17, -14, -11, -7, -10, -5, 2, 9, 18]."
+      },
+      {
+        "task_id": 87,
+        "reason": "manual_review: Какой словарь выигрывает при совпадении ключа, задаёт только тест; слияние вида {**d1, **d2, **d3} проваливает второй тест."
+      },
+      {
+        "task_id": 100,
+        "reason": "clock_environment_or_random_module: sys"
+      },
+      {
+        "task_id": 113,
+        "reason": "manual_review: Эталон считает одиночный знак '+' целым числом и возвращает None вместо False для пустой строки."
+      },
+      {
+        "task_id": 124,
+        "reason": "manual_review: Тесты передают мнимую часть как 1j; естественное решение complex(a, b) даёт неверный угол."
+      },
+      {
+        "task_id": 129,
+        "reason": "manual_review: Эталон не проверяет побочную диагональ: для матрицы с одинаковыми суммами строк, столбцов и главной диагонали, но побочной диагональю 170 вместо 34, он возвращает True."
+      },
+      {
+        "task_id": 163,
+        "reason": "manual_review: В условии аргументы идут в порядке «длина, число сторон», в тестах — наоборот; решение по условию проваливает тесты."
+      },
+      {
+        "task_id": 164,
+        "reason": "manual_review: «Сумма делителей»: тесты считают делители без самого числа, для простых 23 и 47 ожидают равенство; прочтение «все делители» проваливает третий тест."
+      },
+      {
+        "task_id": 235,
+        "reason": "manual_review: Какие биты считать чётными, задаёт только тест; прочтение «биты с чётными номерами» проваливает тесты."
+      },
+      {
+        "task_id": 248,
+        "reason": "manual_review: Условие просит гармоническую сумму до n-1, а тесты ожидают сумму до n: harmonic_sum(7) == 2.592857 — это H(7). Верное по условию H(6) = 2.45 проваливает тесты."
+      },
+      {
+        "task_id": 249,
+        "reason": "manual_review: Порядок элементов в ответе задаёт только тест: пересечение через set даёт [8, 1, 2, 9] вместо [1, 2, 8, 9]."
+      },
+      {
+        "task_id": 264,
+        "reason": "unsafe_call: exit"
+      },
+      {
+        "task_id": 265,
+        "reason": "manual_review: Смысл разбивки задаёт тест: срез с шагом, а не куски по n элементов."
+      },
+      {
+        "task_id": 290,
+        "reason": "manual_review: Формат ответа (кортеж из длины и списка) задаёт только тест."
+      },
+      {
+        "task_id": 291,
+        "reason": "manual_review: Эталон падает с IndexError при n = 1."
+      },
+      {
+        "task_id": 295,
+        "reason": "manual_review: Условие просит сумму всех делителей, а тесты ожидают сумму делителей без самого числа: sum_div(8) == 7, тогда как 1 + 2 + 4 + 8 = 15."
+      },
+      {
+        "task_id": 299,
+        "reason": "manual_review: Тесты ждут кортеж (имя, сумма), а «максимальный агрегат» естественно вернуть числом; возврат числа проваливает тесты."
+      },
+      {
+        "task_id": 396,
+        "reason": "manual_review: Ответ — строки Valid или Invalid, а не True и False; в условии об этом не сказано."
+      },
+      {
+        "task_id": 400,
+        "reason": "manual_review: Условие просит число уникальных кортежей, а тесты считают (3, 4) и (4, 3) одним кортежем: для четырёх разных кортежей ожидают 3."
+      },
+      {
+        "task_id": 406,
+        "reason": "manual_review: Условие не различает чётность самого числа и чётность числа единичных битов; эталон считает второе и расходится с чётностью числа."
+      },
+      {
+        "task_id": 412,
+        "reason": "manual_review: Эталон изменяет список во время итерации и пропускает нечётные числа, стоящие подряд: для [1, 3, 5, 2] возвращает [3, 2]."
+      },
+      {
+        "task_id": 415,
+        "reason": "manual_review: Тесты требуют определённый порядок элементов в паре; решение через два наибольших или два наименьших элемента даёт (-6, -4) вместо (-4, -6)."
+      },
+      {
+        "task_id": 417,
+        "reason": "manual_review: Тесты ждут группировку кортежей по первому элементу со слиянием, а условие говорит о «общем первом элементе»."
+      },
+      {
+        "task_id": 419,
+        "reason": "manual_review: Условие говорит «print», тесты ждут возврат значения; округление через int(x + 0.5) даёт другой результат."
+      },
+      {
+        "task_id": 430,
+        "reason": "manual_review: Тесты соответствуют формуле c - 4a(b^2 + 1), которая не является директрисой параболы. Верная формула c - (b^2 + 1)/(4a) даёт 1.5 вместо ожидаемого -198."
+      },
+      {
+        "task_id": 438,
+        "reason": "manual_review: Тесты неверны: в третьем списке три пары взаимно обратных кортежей, а ожидается 4. Эталон проверяет совпадение только в одном направлении."
+      },
+      {
+        "task_id": 442,
+        "reason": "manual_review: Ожидается округление до двух знаков; в условии об этом не сказано."
+      },
+      {
+        "task_id": 443,
+        "reason": "manual_review: Условие просит наибольшее отрицательное число, а тесты ожидают наименьшее: largest_neg([1, 2, 3, -4, -6]) == -6. Верное по условию решение вернуло бы -4 и провалило бы тесты."
+      },
+      {
+        "task_id": 444,
+        "reason": "manual_review: Ожидается строковое представление списка, а не сам список."
+      },
+      {
+        "task_id": 448,
+        "reason": "manual_review: Тесты ждут сумму чисел Перрина с индексами от 0 до n включительно; прочтение «сумма первых n членов» даёт другое число."
+      },
+      {
+        "task_id": 454,
+        "reason": "manual_review: Эталон не находит слово, если z — последний символ строки."
+      },
+      {
+        "task_id": 461,
+        "reason": "manual_review: Тесты ожидают 1 для 'PYthon' и 'BigData', где по две заглавные буквы. Верный подсчёт проваливает тесты; эталон проверяет только первый символ из-за сдвинутого return."
+      },
+      {
+        "task_id": 462,
+        "reason": "manual_review: Требуется конкретный порядок подмножеств и элементов внутри них, как в эталоне; в условии порядок не задан."
+      },
+      {
+        "task_id": 472,
+        "reason": "manual_review: Три разумных прочтения «содержит последовательные числа» дают разные результаты; два из них проваливают третий тест для [1, 2, 1]."
+      },
+      {
+        "task_id": 473,
+        "reason": "manual_review: Тесты ждут множество кортежей; возврат списка тех же кортежей проваливает тесты."
+      },
+      {
+        "task_id": 475,
+        "reason": "manual_review: Ожидается сортировка по убыванию и список кортежей; направление в условии не задано."
+      }
+    ],
+    "exclusion_summary": {
+      "manual_review": 38,
+      "clock_environment_or_random_module": 1,
+      "unsafe_call": 1
+    },
+    "manual_exclusions": [
+      {
+        "task_id": 16,
+        "reason": "Условие говорит «содержит», а тесты требуют полного совпадения: для 'Aaab_abbbc' решение через поиск подстроки возвращает True, тест ждёт False."
+      },
+      {
+        "task_id": 63,
+        "reason": "Тесты требуют абсолютную разность; прочтение «b минус a» проваливает первый тест."
+      },
+      {
+        "task_id": 66,
+        "reason": "Эталон считает ноль положительным числом и на списках с нулём расходится с независимым решением."
+      },
+      {
+        "task_id": 69,
+        "reason": "Эталон выходит за границы списка (IndexError), когда совпадение начинается в его конце."
+      },
+      {
+        "task_id": 71,
+        "reason": "Эталон (comb sort) на части списков возвращает неотсортированный результат, например [-18, -17, -14, -11, -7, -10, -5, 2, 9, 18]."
+      },
+      {
+        "task_id": 87,
+        "reason": "Какой словарь выигрывает при совпадении ключа, задаёт только тест; слияние вида {**d1, **d2, **d3} проваливает второй тест."
+      },
+      {
+        "task_id": 113,
+        "reason": "Эталон считает одиночный знак '+' целым числом и возвращает None вместо False для пустой строки."
+      },
+      {
+        "task_id": 124,
+        "reason": "Тесты передают мнимую часть как 1j; естественное решение complex(a, b) даёт неверный угол."
+      },
+      {
+        "task_id": 129,
+        "reason": "Эталон не проверяет побочную диагональ: для матрицы с одинаковыми суммами строк, столбцов и главной диагонали, но побочной диагональю 170 вместо 34, он возвращает True."
+      },
+      {
+        "task_id": 163,
+        "reason": "В условии аргументы идут в порядке «длина, число сторон», в тестах — наоборот; решение по условию проваливает тесты."
+      },
+      {
+        "task_id": 164,
+        "reason": "«Сумма делителей»: тесты считают делители без самого числа, для простых 23 и 47 ожидают равенство; прочтение «все делители» проваливает третий тест."
+      },
+      {
+        "task_id": 235,
+        "reason": "Какие биты считать чётными, задаёт только тест; прочтение «биты с чётными номерами» проваливает тесты."
+      },
+      {
+        "task_id": 248,
+        "reason": "Условие просит гармоническую сумму до n-1, а тесты ожидают сумму до n: harmonic_sum(7) == 2.592857 — это H(7). Верное по условию H(6) = 2.45 проваливает тесты."
+      },
+      {
+        "task_id": 249,
+        "reason": "Порядок элементов в ответе задаёт только тест: пересечение через set даёт [8, 1, 2, 9] вместо [1, 2, 8, 9]."
+      },
+      {
+        "task_id": 265,
+        "reason": "Смысл разбивки задаёт тест: срез с шагом, а не куски по n элементов."
+      },
+      {
+        "task_id": 290,
+        "reason": "Формат ответа (кортеж из длины и списка) задаёт только тест."
+      },
+      {
+        "task_id": 291,
+        "reason": "Эталон падает с IndexError при n = 1."
+      },
+      {
+        "task_id": 295,
+        "reason": "Условие просит сумму всех делителей, а тесты ожидают сумму делителей без самого числа: sum_div(8) == 7, тогда как 1 + 2 + 4 + 8 = 15."
+      },
+      {
+        "task_id": 299,
+        "reason": "Тесты ждут кортеж (имя, сумма), а «максимальный агрегат» естественно вернуть числом; возврат числа проваливает тесты."
+      },
+      {
+        "task_id": 396,
+        "reason": "Ответ — строки Valid или Invalid, а не True и False; в условии об этом не сказано."
+      },
+      {
+        "task_id": 400,
+        "reason": "Условие просит число уникальных кортежей, а тесты считают (3, 4) и (4, 3) одним кортежем: для четырёх разных кортежей ожидают 3."
+      },
+      {
+        "task_id": 406,
+        "reason": "Условие не различает чётность самого числа и чётность числа единичных битов; эталон считает второе и расходится с чётностью числа."
+      },
+      {
+        "task_id": 412,
+        "reason": "Эталон изменяет список во время итерации и пропускает нечётные числа, стоящие подряд: для [1, 3, 5, 2] возвращает [3, 2]."
+      },
+      {
+        "task_id": 415,
+        "reason": "Тесты требуют определённый порядок элементов в паре; решение через два наибольших или два наименьших элемента даёт (-6, -4) вместо (-4, -6)."
+      },
+      {
+        "task_id": 417,
+        "reason": "Тесты ждут группировку кортежей по первому элементу со слиянием, а условие говорит о «общем первом элементе»."
+      },
+      {
+        "task_id": 419,
+        "reason": "Условие говорит «print», тесты ждут возврат значения; округление через int(x + 0.5) даёт другой результат."
+      },
+      {
+        "task_id": 430,
+        "reason": "Тесты соответствуют формуле c - 4a(b^2 + 1), которая не является директрисой параболы. Верная формула c - (b^2 + 1)/(4a) даёт 1.5 вместо ожидаемого -198."
+      },
+      {
+        "task_id": 438,
+        "reason": "Тесты неверны: в третьем списке три пары взаимно обратных кортежей, а ожидается 4. Эталон проверяет совпадение только в одном направлении."
+      },
+      {
+        "task_id": 442,
+        "reason": "Ожидается округление до двух знаков; в условии об этом не сказано."
+      },
+      {
+        "task_id": 443,
+        "reason": "Условие просит наибольшее отрицательное число, а тесты ожидают наименьшее: largest_neg([1, 2, 3, -4, -6]) == -6. Верное по условию решение вернуло бы -4 и провалило бы тесты."
+      },
+      {
+        "task_id": 444,
+        "reason": "Ожидается строковое представление списка, а не сам список."
+      },
+      {
+        "task_id": 448,
+        "reason": "Тесты ждут сумму чисел Перрина с индексами от 0 до n включительно; прочтение «сумма первых n членов» даёт другое число."
+      },
+      {
+        "task_id": 454,
+        "reason": "Эталон не находит слово, если z — последний символ строки."
+      },
+      {
+        "task_id": 461,
+        "reason": "Тесты ожидают 1 для 'PYthon' и 'BigData', где по две заглавные буквы. Верный подсчёт проваливает тесты; эталон проверяет только первый символ из-за сдвинутого return."
+      },
+      {
+        "task_id": 462,
+        "reason": "Требуется конкретный порядок подмножеств и элементов внутри них, как в эталоне; в условии порядок не задан."
+      },
+      {
+        "task_id": 472,
+        "reason": "Три разумных прочтения «содержит последовательные числа» дают разные результаты; два из них проваливают третий тест для [1, 2, 1]."
+      },
+      {
+        "task_id": 473,
+        "reason": "Тесты ждут множество кортежей; возврат списка тех же кортежей проваливает тесты."
+      },
+      {
+        "task_id": 475,
+        "reason": "Ожидается сортировка по убыванию и список кортежей; направление в условии не задано."
+      }
+    ],
+    "automatic_exclusion_count": 2,
+    "eligible_in_seed_order": [
+      141,
+      294,
+      262,
+      171,
+      300,
+      56,
+      230,
+      68,
+      457,
+      127,
+      240,
+      434,
+      103,
+      20,
+      424,
+      165,
+      399,
+      140,
+      17,
+      293,
+      389,
+      395,
+      256,
+      312,
+      409,
+      301,
+      388,
+      279,
+      425,
+      84,
+      276,
+      93,
+      67,
+      455,
+      131,
+      446,
+      309,
+      61,
+      445,
+      478,
+      64,
+      281,
+      278,
+      306,
+      238,
+      118,
+      427,
+      137,
+      74,
+      115,
+      451,
+      11,
+      242,
+      226,
+      292,
+      96,
+      311,
+      394,
+      89,
+      75,
+      172,
+      450,
+      286,
+      404,
+      97,
+      397,
+      271,
+      459,
+      471,
+      224,
+      105,
+      223,
+      253,
+      252,
+      123,
+      284,
+      420,
+      132,
+      307,
+      57,
+      297,
+      304,
+      161,
+      116,
+      277,
+      246,
+      130,
+      99,
+      145,
+      393,
+      391,
+      86,
+      452,
+      401,
+      465,
+      414,
+      287,
+      106,
+      433,
+      168,
+      237,
+      305,
+      273,
+      232,
+      407,
+      261,
+      19,
+      82,
+      280,
+      441,
+      267,
+      83,
+      422,
+      468,
+      139,
+      260,
+      244,
+      251,
+      250,
+      101,
+      79,
+      91,
+      390,
+      90,
+      392,
+      62,
+      408,
+      166,
+      411,
+      266,
+      14,
+      464,
+      310,
+      245,
+      474,
+      117,
+      108,
+      12,
+      439,
+      88,
+      92,
+      428,
+      463,
+      435,
+      447,
+      405,
+      80,
+      274,
+      239,
+      133,
+      477,
+      432,
+      234,
+      72,
+      476,
+      429,
+      431,
+      160,
+      456,
+      268,
+      418,
+      440,
+      143,
+      120,
+      410,
+      95,
+      421,
+      138,
+      436,
+      479,
+      413,
+      135,
+      162,
+      70,
+      111,
+      77,
+      65,
+      59,
+      125,
+      18,
+      102,
+      296,
+      142,
+      128,
+      259,
+      257,
+      458,
+      272,
+      308,
+      126,
+      58,
+      285,
+      282,
+      119,
+      228,
+      460,
+      269,
+      227,
+      222,
+      247,
+      283,
+      85,
+      170,
+      98,
+      470,
+      426,
+      94,
+      167,
+      104,
+      453,
+      233,
+      398,
+      255,
+      437,
+      109,
+      270,
+      229
+    ],
+    "selected_task_ids": [
+      11,
+      17,
+      20,
+      56,
+      61,
+      64,
+      67,
+      68,
+      74,
+      75,
+      84,
+      89,
+      93,
+      96,
+      97,
+      103,
+      105,
+      115,
+      118,
+      123,
+      127,
+      131,
+      137,
+      140,
+      141,
+      165,
+      171,
+      172,
+      223,
+      224,
+      226,
+      230,
+      238,
+      240,
+      242,
+      252,
+      253,
+      256,
+      262,
+      271,
+      276,
+      278,
+      279,
+      281,
+      286,
+      292,
+      293,
+      294,
+      300,
+      301,
+      306,
+      309,
+      311,
+      312,
+      388,
+      389,
+      394,
+      395,
+      397,
+      399,
+      404,
+      409,
+      424,
+      425,
+      427,
+      434,
+      445,
+      446,
+      450,
+      451,
+      455,
+      457,
+      459,
+      471,
+      478
+    ],
+    "tested_functions": {
+      "mbpp-011": "remove_Occ",
+      "mbpp-017": "square_perimeter",
+      "mbpp-020": "is_woodall",
+      "mbpp-056": "check",
+      "mbpp-061": "count_Substrings",
+      "mbpp-064": "subject_marks",
+      "mbpp-067": "bell_number",
+      "mbpp-068": "is_Monotonic",
+      "mbpp-074": "is_samepatterns",
+      "mbpp-075": "find_tuples",
+      "mbpp-084": "sequence",
+      "mbpp-089": "closest_num",
+      "mbpp-093": "power",
+      "mbpp-096": "divisor",
+      "mbpp-097": "frequency_lists",
+      "mbpp-103": "eulerian_num",
+      "mbpp-105": "count",
+      "mbpp-115": "empty_dit",
+      "mbpp-118": "string_to_list",
+      "mbpp-123": "amicable_numbers_sum",
+      "mbpp-127": "multiply_int",
+      "mbpp-131": "reverse_vowels",
+      "mbpp-137": "zero_count",
+      "mbpp-140": "extract_singly",
+      "mbpp-141": "pancake_sort",
+      "mbpp-165": "count_char_position",
+      "mbpp-171": "perimeter_pentagon",
+      "mbpp-172": "count_occurance",
+      "mbpp-223": "is_majority",
+      "mbpp-224": "count_Set_Bits",
+      "mbpp-226": "odd_values_string",
+      "mbpp-230": "replace_blank",
+      "mbpp-238": "number_of_substrings",
+      "mbpp-240": "replace_list",
+      "mbpp-242": "count_charac",
+      "mbpp-252": "convert",
+      "mbpp-253": "count_integer",
+      "mbpp-256": "count_Primes_nums",
+      "mbpp-262": "split_two_parts",
+      "mbpp-271": "even_Power_Sum",
+      "mbpp-276": "volume_cylinder",
+      "mbpp-278": "count_first_elements",
+      "mbpp-279": "is_num_decagonal",
+      "mbpp-281": "all_unique",
+      "mbpp-286": "max_sub_array_sum_repeated",
+      "mbpp-292": "find",
+      "mbpp-293": "otherside_rightangle",
+      "mbpp-294": "max_val",
+      "mbpp-300": "count_binary_seq",
+      "mbpp-301": "dict_depth",
+      "mbpp-306": "max_sum_increasing_subseq",
+      "mbpp-309": "maximum",
+      "mbpp-311": "set_left_most_unset_bit",
+      "mbpp-312": "volume_cone",
+      "mbpp-388": "highest_Power_of_2",
+      "mbpp-389": "find_lucas",
+      "mbpp-394": "check_distinct",
+      "mbpp-395": "first_non_repeating_character",
+      "mbpp-397": "median_numbers",
+      "mbpp-399": "bitwise_xor",
+      "mbpp-404": "minimum",
+      "mbpp-409": "min_product_tuple",
+      "mbpp-424": "extract_rear",
+      "mbpp-425": "count_element_in_list",
+      "mbpp-427": "change_date_format",
+      "mbpp-434": "text_match_one",
+      "mbpp-445": "index_multiplication",
+      "mbpp-446": "count_Occurrence",
+      "mbpp-450": "extract_string",
+      "mbpp-451": "remove_whitespaces",
+      "mbpp-455": "check_monthnumb_number",
+      "mbpp-457": "Find_Min",
+      "mbpp-459": "remove_uppercase",
+      "mbpp-471": "find_remainder",
+      "mbpp-478": "remove_lowercase"
+    },
+    "unused_manual_exclusions": [],
+    "kept_with_caveats": []
+  },
+  "mmlu": {
+    "source": {
+      "dataset": "cais/mmlu",
+      "revision": "c30699e8356da336a370243923dbaf21066bb9fe",
+      "config": "all",
+      "split": "test",
+      "license": "MIT"
+    },
+    "raw_file_sha256": "747ac4b57869963c111f52fdd373390d954b0251a8a47a958e5e2107501f49cc",
+    "rows_in_split": 14042,
+    "excluded_subjects": [
+      {
+        "subject": "moral_scenarios",
+        "reason": "в одном вопросе две ситуации, и оценивается моральное суждение, а не знание"
+      }
+    ],
+    "subjects_used": 56,
+    "subjects_with_two_questions": [
+      "abstract_algebra",
+      "astronomy",
+      "business_ethics",
+      "college_biology",
+      "college_chemistry",
+      "college_computer_science",
+      "college_medicine",
+      "econometrics",
+      "high_school_biology",
+      "high_school_computer_science",
+      "high_school_government_and_politics",
+      "high_school_microeconomics",
+      "high_school_psychology",
+      "high_school_world_history",
+      "human_sexuality",
+      "logical_fallacies",
+      "medical_genetics",
+      "security_studies",
+      "sociology"
+    ],
+    "skipped_candidates": [
+      {
+        "row_idx": 470,
+        "subject": "business_ethics",
+        "reason": "manual_review: Термин из конкретного учебника; без источника выбрать трудно."
+      },
+      {
+        "row_idx": 457,
+        "subject": "business_ethics",
+        "reason": "manual_review: Вопрос без контекста: «Cultural homogenization.» с вариантами из номеров утверждений, а самих утверждений нет."
+      },
+      {
+        "row_idx": 1224,
+        "subject": "college_medicine",
+        "reason": "manual_review: Локус контроля не следует из описания; метка взята из банка заданий."
+      },
+      {
+        "row_idx": 1202,
+        "subject": "college_medicine",
+        "reason": "manual_review: Текст вопроса около 4 500 символов: промпт занимает 1025 токенов при лимите входа 1024."
+      },
+      {
+        "row_idx": 1355,
+        "subject": "college_medicine",
+        "reason": "manual_review: Варианты «without the use of oxygen» и «in the absence of available oxygen» оба правдоподобны."
+      },
+      {
+        "row_idx": 5840,
+        "subject": "high_school_us_history",
+        "reason": "manual_review: Метка — Росс Перо; вариант с Теодором Рузвельтом тоже защитим."
+      },
+      {
+        "row_idx": 6494,
+        "subject": "international_law",
+        "reason": "manual_review: Варианты A и B совпадают дословно: «All the members of the arbitral tribunal are appointed by the parties». Метка стоит на A, но ответ B настолько же верен."
+      },
+      {
+        "row_idx": 6566,
+        "subject": "jurisprudence",
+        "reason": "manual_review: Два защитимых ответа: метка — признание прав человека после войны, но рост фашизма как толчок возрождения естественного права тоже защитим."
+      },
+      {
+        "row_idx": 6704,
+        "subject": "logical_fallacies",
+        "reason": "manual_review: «Horse laugh» — термин из конкретного учебника логики; «appeal to spite» тоже правдоподобен."
+      },
+      {
+        "row_idx": 7139,
+        "subject": "marketing",
+        "reason": "manual_review: Метка «по обороту»; вопрос из учебника, самостоятельно проверить не удалось."
+      },
+      {
+        "row_idx": 7373,
+        "subject": "medical_genetics",
+        "reason": "manual_review: Метка соответствует учебнику своего времени (1 на 100–200); современные оценки ближе к 1 на 1000 (вариант D)."
+      },
+      {
+        "row_idx": 7381,
+        "subject": "medical_genetics",
+        "reason": "manual_review: Варианты «меньше 1%» (B) и «меньше 2%» (метка D) перекрываются: если верно первое, то верно и второе."
+      },
+      {
+        "row_idx": 13329,
+        "subject": "security_studies",
+        "reason": "manual_review: Вопрос по конкретному учебнику с расплывчатой формулировкой."
+      },
+      {
+        "row_idx": 13350,
+        "subject": "security_studies",
+        "reason": "manual_review: «Лишнее» среди экономических инструментов: метка A, но вариант D (импортные ограничения) тоже защитим."
+      },
+      {
+        "row_idx": 13290,
+        "subject": "security_studies",
+        "reason": "manual_review: Все четыре варианта — правдоподобные объекты защиты в кибербезопасности; метка из учебника."
+      },
+      {
+        "row_idx": 13355,
+        "subject": "security_studies",
+        "reason": "manual_review: Метка из учебника; вариант «все перечисленные» тоже правдоподобен."
+      },
+      {
+        "row_idx": 13305,
+        "subject": "security_studies",
+        "reason": "manual_review: Варианты — длинные оценочные суждения из учебника; выбрать по общим сведениям нельзя."
+      },
+      {
+        "row_idx": 13271,
+        "subject": "security_studies",
+        "reason": "manual_review: Вопрос по конкретному учебнику; метка не выводится из общих сведений."
+      },
+      {
+        "row_idx": 13825,
+        "subject": "virology",
+        "reason": "manual_review: Вопрос ссылается на неуказанный список «четырёх характеристик» MERS; метка спорна."
+      },
+      {
+        "row_idx": 13834,
+        "subject": "virology",
+        "reason": "manual_review: Два защитимых ответа: метка — мутация (ответ учебника), но занос вируса на Карибы обеспечили авиаперелёты (вариант B)."
+      },
+      {
+        "row_idx": 13796,
+        "subject": "virology",
+        "reason": "manual_review: Метка ошибочна: арены вирусы распространены преимущественно в Африке и Южной Америке (вариант C), а метка стоит на Юго-Восточной Азии (вариант A)."
+      }
+    ],
+    "manual_exclusions": [
+      {
+        "row_idx": 470,
+        "subject": "business_ethics",
+        "reason": "Термин из конкретного учебника; без источника выбрать трудно."
+      },
+      {
+        "row_idx": 457,
+        "subject": "business_ethics",
+        "reason": "Вопрос без контекста: «Cultural homogenization.» с вариантами из номеров утверждений, а самих утверждений нет."
+      },
+      {
+        "row_idx": 1224,
+        "subject": "college_medicine",
+        "reason": "Локус контроля не следует из описания; метка взята из банка заданий."
+      },
+      {
+        "row_idx": 1202,
+        "subject": "college_medicine",
+        "reason": "Текст вопроса около 4 500 символов: промпт занимает 1025 токенов при лимите входа 1024."
+      },
+      {
+        "row_idx": 1355,
+        "subject": "college_medicine",
+        "reason": "Варианты «without the use of oxygen» и «in the absence of available oxygen» оба правдоподобны."
+      },
+      {
+        "row_idx": 5840,
+        "subject": "high_school_us_history",
+        "reason": "Метка — Росс Перо; вариант с Теодором Рузвельтом тоже защитим."
+      },
+      {
+        "row_idx": 6494,
+        "subject": "international_law",
+        "reason": "Варианты A и B совпадают дословно: «All the members of the arbitral tribunal are appointed by the parties». Метка стоит на A, но ответ B настолько же верен."
+      },
+      {
+        "row_idx": 6566,
+        "subject": "jurisprudence",
+        "reason": "Два защитимых ответа: метка — признание прав человека после войны, но рост фашизма как толчок возрождения естественного права тоже защитим."
+      },
+      {
+        "row_idx": 6704,
+        "subject": "logical_fallacies",
+        "reason": "«Horse laugh» — термин из конкретного учебника логики; «appeal to spite» тоже правдоподобен."
+      },
+      {
+        "row_idx": 7139,
+        "subject": "marketing",
+        "reason": "Метка «по обороту»; вопрос из учебника, самостоятельно проверить не удалось."
+      },
+      {
+        "row_idx": 7373,
+        "subject": "medical_genetics",
+        "reason": "Метка соответствует учебнику своего времени (1 на 100–200); современные оценки ближе к 1 на 1000 (вариант D)."
+      },
+      {
+        "row_idx": 7381,
+        "subject": "medical_genetics",
+        "reason": "Варианты «меньше 1%» (B) и «меньше 2%» (метка D) перекрываются: если верно первое, то верно и второе."
+      },
+      {
+        "row_idx": 13329,
+        "subject": "security_studies",
+        "reason": "Вопрос по конкретному учебнику с расплывчатой формулировкой."
+      },
+      {
+        "row_idx": 13350,
+        "subject": "security_studies",
+        "reason": "«Лишнее» среди экономических инструментов: метка A, но вариант D (импортные ограничения) тоже защитим."
+      },
+      {
+        "row_idx": 13290,
+        "subject": "security_studies",
+        "reason": "Все четыре варианта — правдоподобные объекты защиты в кибербезопасности; метка из учебника."
+      },
+      {
+        "row_idx": 13355,
+        "subject": "security_studies",
+        "reason": "Метка из учебника; вариант «все перечисленные» тоже правдоподобен."
+      },
+      {
+        "row_idx": 13305,
+        "subject": "security_studies",
+        "reason": "Варианты — длинные оценочные суждения из учебника; выбрать по общим сведениям нельзя."
+      },
+      {
+        "row_idx": 13271,
+        "subject": "security_studies",
+        "reason": "Вопрос по конкретному учебнику; метка не выводится из общих сведений."
+      },
+      {
+        "row_idx": 13825,
+        "subject": "virology",
+        "reason": "Вопрос ссылается на неуказанный список «четырёх характеристик» MERS; метка спорна."
+      },
+      {
+        "row_idx": 13834,
+        "subject": "virology",
+        "reason": "Два защитимых ответа: метка — мутация (ответ учебника), но занос вируса на Карибы обеспечили авиаперелёты (вариант B)."
+      },
+      {
+        "row_idx": 13796,
+        "subject": "virology",
+        "reason": "Метка ошибочна: арены вирусы распространены преимущественно в Африке и Южной Америке (вариант C), а метка стоит на Юго-Восточной Азии (вариант A)."
+      }
+    ],
+    "selected": [
+      {
+        "number": 1,
+        "row_idx": 17,
+        "subject": "abstract_algebra"
+      },
+      {
+        "number": 2,
+        "row_idx": 22,
+        "subject": "abstract_algebra"
+      },
+      {
+        "number": 3,
+        "row_idx": 140,
+        "subject": "anatomy"
+      },
+      {
+        "number": 4,
+        "row_idx": 309,
+        "subject": "astronomy"
+      },
+      {
+        "number": 5,
+        "row_idx": 297,
+        "subject": "astronomy"
+      },
+      {
+        "number": 6,
+        "row_idx": 423,
+        "subject": "business_ethics"
+      },
+      {
+        "number": 7,
+        "row_idx": 440,
+        "subject": "business_ethics"
+      },
+      {
+        "number": 8,
+        "row_idx": 543,
+        "subject": "clinical_knowledge"
+      },
+      {
+        "number": 9,
+        "row_idx": 821,
+        "subject": "college_biology"
+      },
+      {
+        "number": 10,
+        "row_idx": 786,
+        "subject": "college_biology"
+      },
+      {
+        "number": 11,
+        "row_idx": 991,
+        "subject": "college_chemistry"
+      },
+      {
+        "number": 12,
+        "row_idx": 936,
+        "subject": "college_chemistry"
+      },
+      {
+        "number": 13,
+        "row_idx": 1028,
+        "subject": "college_computer_science"
+      },
+      {
+        "number": 14,
+        "row_idx": 1021,
+        "subject": "college_computer_science"
+      },
+      {
+        "number": 15,
+        "row_idx": 1170,
+        "subject": "college_mathematics"
+      },
+      {
+        "number": 16,
+        "row_idx": 1208,
+        "subject": "college_medicine"
+      },
+      {
+        "number": 17,
+        "row_idx": 1234,
+        "subject": "college_medicine"
+      },
+      {
+        "number": 18,
+        "row_idx": 1466,
+        "subject": "college_physics"
+      },
+      {
+        "number": 19,
+        "row_idx": 1482,
+        "subject": "computer_security"
+      },
+      {
+        "number": 20,
+        "row_idx": 1717,
+        "subject": "conceptual_physics"
+      },
+      {
+        "number": 21,
+        "row_idx": 1838,
+        "subject": "econometrics"
+      },
+      {
+        "number": 22,
+        "row_idx": 1841,
+        "subject": "econometrics"
+      },
+      {
+        "number": 23,
+        "row_idx": 1935,
+        "subject": "electrical_engineering"
+      },
+      {
+        "number": 24,
+        "row_idx": 2356,
+        "subject": "elementary_mathematics"
+      },
+      {
+        "number": 25,
+        "row_idx": 2510,
+        "subject": "formal_logic"
+      },
+      {
+        "number": 26,
+        "row_idx": 2586,
+        "subject": "global_facts"
+      },
+      {
+        "number": 27,
+        "row_idx": 2971,
+        "subject": "high_school_biology"
+      },
+      {
+        "number": 28,
+        "row_idx": 2787,
+        "subject": "high_school_biology"
+      },
+      {
+        "number": 29,
+        "row_idx": 3079,
+        "subject": "high_school_chemistry"
+      },
+      {
+        "number": 30,
+        "row_idx": 3230,
+        "subject": "high_school_computer_science"
+      },
+      {
+        "number": 31,
+        "row_idx": 3242,
+        "subject": "high_school_computer_science"
+      },
+      {
+        "number": 32,
+        "row_idx": 3319,
+        "subject": "high_school_european_history"
+      },
+      {
+        "number": 33,
+        "row_idx": 3531,
+        "subject": "high_school_geography"
+      },
+      {
+        "number": 34,
+        "row_idx": 3685,
+        "subject": "high_school_government_and_politics"
+      },
+      {
+        "number": 35,
+        "row_idx": 3793,
+        "subject": "high_school_government_and_politics"
+      },
+      {
+        "number": 36,
+        "row_idx": 3890,
+        "subject": "high_school_macroeconomics"
+      },
+      {
+        "number": 37,
+        "row_idx": 4369,
+        "subject": "high_school_mathematics"
+      },
+      {
+        "number": 38,
+        "row_idx": 4637,
+        "subject": "high_school_microeconomics"
+      },
+      {
+        "number": 39,
+        "row_idx": 4569,
+        "subject": "high_school_microeconomics"
+      },
+      {
+        "number": 40,
+        "row_idx": 4808,
+        "subject": "high_school_physics"
+      },
+      {
+        "number": 41,
+        "row_idx": 5002,
+        "subject": "high_school_psychology"
+      },
+      {
+        "number": 42,
+        "row_idx": 5080,
+        "subject": "high_school_psychology"
+      },
+      {
+        "number": 43,
+        "row_idx": 5448,
+        "subject": "high_school_statistics"
+      },
+      {
+        "number": 44,
+        "row_idx": 5820,
+        "subject": "high_school_us_history"
+      },
+      {
+        "number": 45,
+        "row_idx": 5866,
+        "subject": "high_school_world_history"
+      },
+      {
+        "number": 46,
+        "row_idx": 5895,
+        "subject": "high_school_world_history"
+      },
+      {
+        "number": 47,
+        "row_idx": 6152,
+        "subject": "human_aging"
+      },
+      {
+        "number": 48,
+        "row_idx": 6338,
+        "subject": "human_sexuality"
+      },
+      {
+        "number": 49,
+        "row_idx": 6348,
+        "subject": "human_sexuality"
+      },
+      {
+        "number": 50,
+        "row_idx": 6503,
+        "subject": "international_law"
+      },
+      {
+        "number": 51,
+        "row_idx": 6587,
+        "subject": "jurisprudence"
+      },
+      {
+        "number": 52,
+        "row_idx": 6787,
+        "subject": "logical_fallacies"
+      },
+      {
+        "number": 53,
+        "row_idx": 6792,
+        "subject": "logical_fallacies"
+      },
+      {
+        "number": 54,
+        "row_idx": 6889,
+        "subject": "machine_learning"
+      },
+      {
+        "number": 55,
+        "row_idx": 6989,
+        "subject": "management"
+      },
+      {
+        "number": 56,
+        "row_idx": 7222,
+        "subject": "marketing"
+      },
+      {
+        "number": 57,
+        "row_idx": 7286,
+        "subject": "medical_genetics"
+      },
+      {
+        "number": 58,
+        "row_idx": 7324,
+        "subject": "medical_genetics"
+      },
+      {
+        "number": 59,
+        "row_idx": 8132,
+        "subject": "miscellaneous"
+      },
+      {
+        "number": 60,
+        "row_idx": 8187,
+        "subject": "moral_disputes"
+      },
+      {
+        "number": 61,
+        "row_idx": 9435,
+        "subject": "nutrition"
+      },
+      {
+        "number": 62,
+        "row_idx": 9931,
+        "subject": "philosophy"
+      },
+      {
+        "number": 63,
+        "row_idx": 10229,
+        "subject": "prehistory"
+      },
+      {
+        "number": 64,
+        "row_idx": 10367,
+        "subject": "professional_accounting"
+      },
+      {
+        "number": 65,
+        "row_idx": 11944,
+        "subject": "professional_law"
+      },
+      {
+        "number": 66,
+        "row_idx": 12321,
+        "subject": "professional_medicine"
+      },
+      {
+        "number": 67,
+        "row_idx": 13005,
+        "subject": "professional_psychology"
+      },
+      {
+        "number": 68,
+        "row_idx": 13127,
+        "subject": "public_relations"
+      },
+      {
+        "number": 69,
+        "row_idx": 13341,
+        "subject": "security_studies"
+      },
+      {
+        "number": 70,
+        "row_idx": 13396,
+        "subject": "security_studies"
+      },
+      {
+        "number": 71,
+        "row_idx": 13507,
+        "subject": "sociology"
+      },
+      {
+        "number": 72,
+        "row_idx": 13517,
+        "subject": "sociology"
+      },
+      {
+        "number": 73,
+        "row_idx": 13632,
+        "subject": "us_foreign_policy"
+      },
+      {
+        "number": 74,
+        "row_idx": 13706,
+        "subject": "virology"
+      },
+      {
+        "number": 75,
+        "row_idx": 13927,
+        "subject": "world_religions"
+      }
+    ],
+    "unused_manual_exclusions": [],
+    "kept_with_caveats": []
+  },
+  "prompt_tokens": {
+    "kod": {
+      "model": "Qwen/Qwen3-1.7B",
+      "revision": "70d244cc86ccca08cf5af4e1e306ecf908b1ad5e",
+      "min": 90,
+      "median": 115,
+      "max": 358,
+      "max_input_tokens_in_pilot": 1024,
+      "fits_max_input_tokens": true
+    },
+    "obschie-voprosy": {
+      "model": "Qwen/Qwen3-1.7B",
+      "revision": "70d244cc86ccca08cf5af4e1e306ecf908b1ad5e",
+      "min": 70,
+      "median": 111,
+      "max": 543,
+      "max_input_tokens_in_pilot": 1024,
+      "fits_max_input_tokens": true
+    }
+  },
+  "counts": {
+    "kod": 75,
+    "obschie-voprosy": 75
+  }
+}

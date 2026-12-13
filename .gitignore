@@ -1,0 +1,13 @@
+# Python environment and caches: recreated from README_RU.md and requirements-lock.txt
+.venv/
+__pycache__/
+*.pyc
+
+# Downloaded model weights, several GB: run_qwen.py and pilot_qwen.py download them again
+hf_cache/
+
+# State of the coding assistant, not part of the project
+.zcode/
+
+# One-off archive for a reviewer; task_sets/ already holds the same files
+task_sets_for_review.zip
