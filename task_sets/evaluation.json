@@ -1,0 +1,26 @@
+{
+  "version": 1,
+  "datasets": [
+    {
+      "name": "kod.jsonl",
+      "sha256": "d30552567dbb30de9d5906897c99c95ea7ce0d7bb4ac35d8e60cbebbfd28e80d",
+      "count": 75
+    },
+    {
+      "name": "obschie-voprosy.jsonl",
+      "sha256": "cc2caca76193ab3948e4ad69b306941935a3485205da2b5f99565524b1041efa",
+      "count": 75
+    },
+    {
+      "name": "matematika.md",
+      "sha256": "ac0f64a12c63e9f1f6c229afd342b1a0dc76a0c8947b47a701ff6eb86985c5e9",
+      "count": 75
+    },
+    {
+      "name": "izvlechenie-informacii.md",
+      "sha256": "5f19ee478bd4b463246b964bfa45ea448b3a3bb4e33e71cd4308f709224c23d7",
+      "count": 75
+    }
+  ],
+  "rubric_sha256": "cf2fb501f7dfd3c798dddbecc44d14c1f11d31d5616c9bbe2c60ddb6e344d7da"
+}
