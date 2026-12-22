@@ -151,7 +151,7 @@ def math_answer(task, answer):
                   reason="verify_calculations_and_explanation")
 
 
-def grade(task, answer, image=None):
+def grade(task, answer, runner=None):
     text = answer.strip()
     if not text:
         return result(0, reason="empty")
@@ -165,10 +165,11 @@ def grade(task, answer, image=None):
             verdict["details"]["format_ok"] = False
         return verdict
     if kind == "code":
-        passed, timeout = run_tests(image, task, text)
-        count = len(task["tests"])
-        return result(len(passed) / count, timeout or "```" in text, passed=passed,
-                      total=count, timeout=timeout, format_ok="```" not in answer)
+        outcomes = run_tests(runner, task, text)
+        passed = [i for i, status in enumerate(outcomes, 1) if status == "pass"]
+        review = any(s not in ("pass", "fail") for s in outcomes) or "```" in text
+        return result(len(passed) / len(outcomes), review, passed=passed, outcomes=outcomes,
+                      total=len(outcomes), timeout="limit" in outcomes, format_ok="```" not in answer)
     if kind == "math":
         return math_answer(task, text)
     if kind == "extraction":

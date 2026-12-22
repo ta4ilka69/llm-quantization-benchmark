@@ -1,11 +1,13 @@
 import json
-import os
 import sys
+import tempfile
+from pathlib import Path
+from unittest.mock import patch
 import unittest
 
 from .data import DATA, SETS, records, references
 from .grading import equivalent, grade
-from .sandbox import image_id
+from .sandbox import sandbox
 
 
 class Tests(unittest.TestCase):
@@ -79,16 +81,40 @@ class Tests(unittest.TestCase):
         self.assertEqual(partial["score"], 7/8)
         self.assertTrue(grade(task, task["reference"] + "\nЗаказ: ORD-1")["needs_review"])
 
-    @unittest.skipUnless(os.getenv("MBPP_IMAGE"), "Set MBPP_IMAGE to run isolated controls")
-    def test_docker(self):
-        image = image_id(os.environ["MBPP_IMAGE"])
-        for key, task in self.tasks.items():
-            if task["type"] == "code":
-                with self.subTest(key=key):
-                    self.assertEqual(grade(task, task["reference"], image)["score"], 1)
-                    self.assertEqual(grade(task, "raise AssertionError()", image)["score"], 0)
-        task = self.tasks["mbpp-011"]
-        partial = grade(task, "def remove_Occ(s,c): return 'heo'", image)
-        self.assertEqual(partial["score"], 1/3)
-        self.assertEqual(grade(task, "raise SystemExit(0)", image)["score"], 0)
-        self.assertTrue(grade(task, "while True: pass", image)["details"]["timeout"])
+    def test_wasi(self):
+        with sandbox() as runner:
+            for key, task in self.tasks.items():
+                if task["type"] == "code":
+                    with self.subTest(key=key):
+                        good = grade(task, task["reference"], runner)
+                        self.assertEqual(good["score"], 1, good)
+                        bad = grade(task, "raise AssertionError()", runner)
+                        self.assertEqual(bad["details"]["outcomes"], ["fail"] * len(task["tests"]))
+            task = self.tasks["mbpp-011"]
+            partial = grade(task, "def remove_Occ(s,c): return 'heo'", runner)
+            self.assertEqual(partial["score"], 1/3)
+            self.assertEqual(grade(task, "raise SystemExit(0)", runner)["score"], 0)
+            self.assertEqual(runner.check("import os; os._exit(73)", "assert False"), "fail")
+            self.assertEqual(runner.check("while True: pass", "assert True"), "limit")
+            self.assertEqual(runner.check("import time; time.sleep(20)", "assert True"), "limit")
+            self.assertEqual(runner.check("x = 1", "assert x == 1"), "pass")
+
+    def test_isolation(self):
+        with tempfile.TemporaryDirectory() as tmp, patch.dict("os.environ", {"MBPP_HOST": "private"}):
+            marker = Path(tmp) / "host.txt"
+            marker.write_text("host", encoding="utf-8")
+            with sandbox() as runner:
+                self.assertEqual(runner.check("import os", "assert 'MBPP_HOST' not in os.environ"), "pass")
+                self.assertEqual(runner.check(f"open({str(marker)!r}).read()", "assert True"), "fail")
+                self.assertEqual(runner.check("open('/lib/new.txt', 'w')", "assert True"), "fail")
+                self.assertIn(runner.check("import socket; socket.socket()", "assert True"),
+                              ("fail", "environment"))
+                self.assertEqual(runner.check("a = bytearray(150 * 1024**2)", "assert True"),
+                                 "environment")
+                self.assertEqual(runner.check("import math; math.pi = 0", "assert math.pi == 0"), "pass")
+                self.assertEqual(runner.check("import math", "assert math.pi > 3"), "pass")
+            self.assertEqual(marker.read_text(encoding="utf-8"), "host")
+            with patch("evaluation.sandbox.ARCHIVE", marker):
+                with self.assertRaisesRegex(ValueError, "Checksum"):
+                    with sandbox():
+                        self.fail("A modified archive must never run")

@@ -41,7 +41,7 @@ class RunTests(unittest.TestCase):
             tasks, sources = references()
             rows = list(read_run(directory, tasks, sources))
             self.assertEqual(len(rows), 2700)
-            with patch("evaluation.grading.run_tests", return_value=([1, 2, 3], False)) as runner:
+            with patch("evaluation.grading.run_tests", return_value=["pass"] * 3) as runner:
                 scores, queue = evaluate(rows, tasks, None, {})
                 self.assertEqual(runner.call_count, 75)
                 self.assertEqual(len(queue), 1)

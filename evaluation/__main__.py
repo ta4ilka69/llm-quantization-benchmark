@@ -7,7 +7,7 @@ from statistics import mean
 
 from .data import VERSION, digest, read_run, records, references, sha256
 from .grading import grade
-from .sandbox import image_id
+from .sandbox import SETTINGS, sandbox
 
 
 def decisions(path):
@@ -22,7 +22,7 @@ def decisions(path):
     return resolved
 
 
-def evaluate(rows, tasks, image, resolved):
+def evaluate(rows, tasks, runner, resolved):
     cache = {}
     scores, queue = [], []
     for row in rows:
@@ -32,7 +32,7 @@ def evaluate(rows, tasks, image, resolved):
         key = digest(json.dumps([task["id"], task["reference"], task.get("checks"),
                                  task.get("tests"), answer], ensure_ascii=False))
         if key not in cache:
-            auto = grade(task, answer, image)
+            auto = grade(task, answer, runner)
             review = resolved.pop(key, None)
             if auto["needs_review"] and not review:
                 queue.append({"key": key, "id": task["id"], "answer": answer,
@@ -85,20 +85,19 @@ def main():
     parser.add_argument("run", type=Path)
     parser.add_argument("output", type=Path)
     parser.add_argument("--decisions", type=Path)
-    parser.add_argument("--image", default="python:3.12-slim")
     args = parser.parse_args()
     if args.output.exists():
         parser.error("Choose a new output directory")
     tasks, datasets = references()
     rows = list(read_run(args.run, tasks, datasets))
     resolved = decisions(args.decisions)
-    image = image_id(args.image)
-    meta = dict(**VERSION, image=image,
+    meta = dict(**VERSION, sandbox=SETTINGS,
                 inputs={name: sha256(args.run / name) for name in
                         ["config.json", "tasks.jsonl", "results.jsonl"]},
                 scripts={p.name: sha256(p) for p in Path(__file__).parent.glob("*.py")},
                 primary_repeat=1)
-    scores, queue = evaluate(rows, tasks, image, resolved)
+    with sandbox() as runner:
+        scores, queue = evaluate(rows, tasks, runner, resolved)
     meta.update(summary=summarize(scores), review_count=len(queue))
     args.output.mkdir(parents=True, exist_ok=False)
     save(args.output / "scores.jsonl", scores)
