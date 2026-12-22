@@ -69,3 +69,11 @@ def load(paths):
             raise ValueError(f"Empty field or duplicate id: {row['id']}")
         seen.add(row["id"])
     return rows, sources
+
+
+def select(rows, ids):
+    """Select project prompts in the exact order declared before inference."""
+    by_id = {row["id"]: row for row in rows}
+    if not ids or len(ids) != len(set(ids)) or not by_id.keys() >= set(ids):
+        raise ValueError("Expected a non-empty list of unique project task IDs")
+    return [by_id[key] for key in ids]

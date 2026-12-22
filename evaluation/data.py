@@ -8,7 +8,8 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "experiments/llama_cpp"))
 from check_run import check
 from prepare import sha256
-from tasks import DATA, SETS, digest, load
+from prompts import format_prompts
+from tasks import DATA, SETS, digest, load, select
 
 RUBRIC = DATA / "math_checks.json"
 VERSION = json.loads((DATA / "evaluation.json").read_text(encoding="utf-8"))
@@ -62,14 +63,29 @@ def references():
     return by_id, sources
 
 
-def read_run(directory, tasks, sources):
+def read_run(directory, tasks, sources, subset=None):
     groups = check(directory)
     config = json.loads((directory / "config.json").read_text(encoding="utf-8"))
     # The runner can replay its own snapshot. Older --all-sets runs used
     # the same prompts but different reference sections in both Markdown files.
-    if list(records(directory / "tasks.jsonl")) != load(SETS)[0]:
+    expected, _ = load(SETS)
+    if "subset" in config:
+        if not isinstance(config["subset"], list) or not all(isinstance(k, str) for k in config["subset"]):
+            raise ValueError("Invalid subset")
+        if subset is not None and subset != config["subset"]:
+            raise ValueError("Unexpected subset")
+        subset = config["subset"]
+    if subset is not None:
+        expected = select(expected, subset)
+    replay = [{"name": "tasks.jsonl", "count": len(expected), "sha256": config["tasks_sha256"]}]
+    snapshot = list(records(directory / "tasks.jsonl"))
+    versions = [config.get("prompt_version", "v1")]
+    if config["datasets"] == replay and "prompt_version" not in config:
+        # --tasks replays the saved text verbatim, without a second suffix.
+        versions.append("v2")
+    version = next((v for v in versions if snapshot == format_prompts(expected, v)), None)
+    if version is None:
         raise ValueError("Task prompts, IDs, types or order differ")
-    replay = [{"name": "tasks.jsonl", "count": len(tasks), "sha256": config["tasks_sha256"]}]
     allowed = [sources, replay]
     for hashes in VERSION["compatible_sources"].values():
         allowed.append([dict(s, sha256=hashes.get(s["name"], s["sha256"])) for s in sources])
@@ -83,4 +99,4 @@ def read_run(directory, tasks, sources):
         for row in rows:
             if row["type"] != tasks[key]["type"] or not isinstance(row["answer"], str):
                 raise ValueError(f"{key}: invalid result")
-            yield row
+            yield dict(row, prompt_version=version)
