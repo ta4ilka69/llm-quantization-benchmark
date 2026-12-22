@@ -11,7 +11,7 @@ import psutil
 
 from prepare import FORMATS, LLAMA_COMMIT, LOCAL, MODELS, REVISION, ROOT, SOURCE, describe, sha256
 from server import CONTEXT, FLAGS, SAMPLE_SECONDS, serve
-from tasks import SETS, chat, digest, load
+from tasks import SETS, chat, digest, load, select
 
 GENERATION = {"temperature": 0.0, "seed": 42, "n_predict": 512, "stream": False,
               "cache_prompt": False, "return_tokens": True, "samplers": ["temperature"]}
@@ -31,16 +31,16 @@ def check_models(models):
     return manifest
 
 
-def run_task(client, row, fingerprints):
+def run_task(client, row, fingerprints, generation=GENERATION):
     prompt = chat(row["prompt"])
     tokens = client.request("/tokenize", {
         "content": prompt, "add_special": True, "parse_special": True})["tokens"]
     token_hash = digest(dump(tokens))
     if fingerprints.setdefault(row["id"], token_hash) != token_hash:
         raise ValueError(f"{row['id']}: tokenizer mismatch")
-    if len(tokens) + GENERATION["n_predict"] > CONTEXT:
+    if len(tokens) + generation["n_predict"] > CONTEXT:
         raise ValueError(f"{row['id']}: {len(tokens)} input tokens, increase context before comparing")
-    response, stats = client.measure({**GENERATION, "prompt": tokens})
+    response, stats = client.measure({**generation, "prompt": tokens})
     timings = response["timings"]
     if (response["truncated"] or response["tokens_evaluated"] != len(tokens)
             or timings["prompt_n"] != len(tokens)):
@@ -56,11 +56,18 @@ def main():
     source = parser.add_mutually_exclusive_group()
     source.add_argument("--tasks", type=Path, nargs="+", help="JSONL or project Markdown files")
     source.add_argument("--all-sets", action="store_true", help="use all four project datasets")
+    source.add_argument("--subset", type=Path, help="ordered project task IDs, one per line")
+    parser.add_argument("--max-tokens", type=int, default=GENERATION["n_predict"])
     parser.add_argument("--models", type=Path, default=MODELS)
     parser.add_argument("--server", type=Path, default=LOCAL / "build/bin/llama-server")
     parser.add_argument("--output", type=Path)
     args = parser.parse_args()
-    rows, sources = load(SETS if args.all_sets else args.tasks or [])
+    if not 0 < args.max_tokens < CONTEXT:
+        parser.error("--max-tokens must be positive and smaller than the context")
+    generation = dict(GENERATION, n_predict=args.max_tokens)
+    rows, sources = load(SETS if args.all_sets or args.subset else args.tasks or [])
+    if args.subset:
+        rows = select(rows, args.subset.read_text(encoding="utf-8-sig").splitlines())
     if any(row["id"] == WARMUP["id"] for row in rows):
         raise ValueError("Reserved warmup ID")
     server = args.server.resolve()
@@ -81,10 +88,12 @@ def main():
         "ram_bytes": psutil.virtual_memory().total, "python": sys.version, "psutil": psutil.__version__,
         "server": build, "binary_sha256": sha256(server), "models": manifest,
         "scripts": {p.name: sha256(p) for p in ROOT.glob("*.py")},
-        "flags": FLAGS, "generation": GENERATION, "order": ORDER, "warmup": WARMUP,
+        "flags": FLAGS, "generation": generation, "order": ORDER, "warmup": WARMUP,
         "chat_template": chat("{prompt}"), "rss_interval_s": SAMPLE_SECONDS,
         "datasets": sources, "tasks_sha256": digest(snapshot), "task_count": len(rows),
     }
+    if args.subset:
+        config["subset"] = [row["id"] for row in rows]
     (out / "config.json").write_text(json.dumps(config, ensure_ascii=False, indent=2) + "\n",
                                     encoding="utf-8")
     print(out, flush=True)
@@ -95,7 +104,7 @@ def main():
                 log = out / f"{repeat}-{fmt}.log"
                 with serve(server, args.models / f"{fmt}.gguf", log) as client:
                     for row in [WARMUP, *rows]:
-                        record = run_task(client, row, fingerprints)
+                        record = run_task(client, row, fingerprints, generation)
                         record.update(format=fmt, repeat=repeat, warmup=row is WARMUP,
                                       model_bytes=manifest["files"][fmt]["bytes"])
                         results.write(dump(record) + "\n")

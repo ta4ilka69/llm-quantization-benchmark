@@ -8,7 +8,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "experiments/llama_cpp"))
 from check_run import check
 from prepare import sha256
-from tasks import DATA, SETS, digest, load
+from tasks import DATA, SETS, digest, load, select
 
 RUBRIC = DATA / "math_checks.json"
 VERSION = json.loads((DATA / "evaluation.json").read_text(encoding="utf-8"))
@@ -62,14 +62,23 @@ def references():
     return by_id, sources
 
 
-def read_run(directory, tasks, sources):
+def read_run(directory, tasks, sources, subset=None):
     groups = check(directory)
     config = json.loads((directory / "config.json").read_text(encoding="utf-8"))
     # The runner can replay its own snapshot. Older --all-sets runs used
     # the same prompts but different reference sections in both Markdown files.
-    if list(records(directory / "tasks.jsonl")) != load(SETS)[0]:
+    expected, _ = load(SETS)
+    if "subset" in config:
+        if not isinstance(config["subset"], list) or not all(isinstance(k, str) for k in config["subset"]):
+            raise ValueError("Invalid subset")
+        if subset is not None and subset != config["subset"]:
+            raise ValueError("Unexpected subset")
+        subset = config["subset"]
+    if subset is not None:
+        expected = select(expected, subset)
+    if list(records(directory / "tasks.jsonl")) != expected:
         raise ValueError("Task prompts, IDs, types or order differ")
-    replay = [{"name": "tasks.jsonl", "count": len(tasks), "sha256": config["tasks_sha256"]}]
+    replay = [{"name": "tasks.jsonl", "count": len(expected), "sha256": config["tasks_sha256"]}]
     allowed = [sources, replay]
     for hashes in VERSION["compatible_sources"].values():
         allowed.append([dict(s, sha256=hashes.get(s["name"], s["sha256"])) for s in sources])

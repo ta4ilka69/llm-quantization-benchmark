@@ -1,0 +1,437 @@
+{
+  "version": 1,
+  "datasets": [
+    {
+      "name": "kod.jsonl",
+      "sha256": "d30552567dbb30de9d5906897c99c95ea7ce0d7bb4ac35d8e60cbebbfd28e80d",
+      "count": 75
+    },
+    {
+      "name": "obschie-voprosy.jsonl",
+      "sha256": "cc2caca76193ab3948e4ad69b306941935a3485205da2b5f99565524b1041efa",
+      "count": 75
+    },
+    {
+      "name": "matematika.md",
+      "sha256": "ac0f64a12c63e9f1f6c229afd342b1a0dc76a0c8947b47a701ff6eb86985c5e9",
+      "count": 75
+    },
+    {
+      "name": "izvlechenie-informacii.md",
+      "sha256": "5f19ee478bd4b463246b964bfa45ea448b3a3bb4e33e71cd4308f709224c23d7",
+      "count": 75
+    }
+  ],
+  "rubric_sha256": "cf2fb501f7dfd3c798dddbecc44d14c1f11d31d5616c9bbe2c60ddb6e344d7da",
+  "compatible_sources": {
+    "bec2629": {
+      "matematika.md": "8b5adbd4f6b4935ffe1b036f2b4976ffcc13d7d586cac198bdadac92a5db620d",
+      "izvlechenie-informacii.md": "35eda518bd671a626058c87a21caf61dc205018b4eda02100cbd2f078ab49240"
+    }
+  },
+  "sandbox": {
+    "python": "3.14.11-wasi_sdk-24",
+    "sha256": "b14b2a33a64ab8b48cc21ab0fcc87d6164de8b60edb174d75a031ccea5112a81",
+    "wasmtime": "51.0.0",
+    "memory_bytes": 134217728,
+    "default": {
+      "fuel": 8000000000,
+      "timeout_s": 2
+    },
+    "overrides": {
+      "mbpp-123:2": {
+        "fuel": 120000000000,
+        "timeout_s": 15
+      }
+    }
+  },
+  "run_datasets": [
+    {
+      "name": "kod.jsonl",
+      "sha256": "d30552567dbb30de9d5906897c99c95ea7ce0d7bb4ac35d8e60cbebbfd28e80d",
+      "count": 75
+    },
+    {
+      "name": "obschie-voprosy.jsonl",
+      "sha256": "cc2caca76193ab3948e4ad69b306941935a3485205da2b5f99565524b1041efa",
+      "count": 75
+    },
+    {
+      "name": "matematika.md",
+      "sha256": "ac0f64a12c63e9f1f6c229afd342b1a0dc76a0c8947b47a701ff6eb86985c5e9",
+      "count": 75
+    },
+    {
+      "name": "izvlechenie-informacii.md",
+      "sha256": "5f19ee478bd4b463246b964bfa45ea448b3a3bb4e33e71cd4308f709224c23d7",
+      "count": 75
+    }
+  ],
+  "inputs": {
+    "config.json": "53cdf5235774121125908fc05f02b5e576d108aeb6acb2363ad6e3a483e92035",
+    "tasks.jsonl": "3c97366267cb5147496848028292eb5a2f4c735a1020a22e6fbcfbe96816dc4d",
+    "results.jsonl": "9f4da7d5fd2ed74a96bc14f7b4d250aa2556a6c292f659b2e6d416a18ac0185a"
+  },
+  "scripts": {
+    "test_grading.py": "5e41d863e5295bdff3c2b4a4a89e919f6f8b5d19c4e9bd7d1e3c8d8bcb641ec6",
+    "grading.py": "78dba11188538a62df5f6dc671b2ff9fd6c9e0104be9710d9d16cc743b9919e6",
+    "test_run.py": "e0386a7bca683604a1369006257edc7ea23c7556c53101e6ca1e34e6b7ebd376",
+    "__init__.py": "dcd9eaa844274e1afb23b47cffb18cf871479373fc78df8311f1df90885ecf27",
+    "sandbox.py": "ea4eb87bb5aacae0d6e9976a6ca6144c3c1e341de8f63479b6f4b9af04e21870",
+    "__main__.py": "0842c1408b5b849d83c43c5c9e2291b603908017ab711f75b09c199f96f0f0d4",
+    "data.py": "b25c611608130134195030cf34d56c18787564e626e8979bdb7d6e316ea6acf0"
+  },
+  "primary_repeat": 1,
+  "task_count": 40,
+  "subset": [
+    "mbpp-011",
+    "mbpp-067",
+    "mbpp-075",
+    "mbpp-093",
+    "mbpp-131",
+    "mbpp-226",
+    "mbpp-300",
+    "mbpp-309",
+    "mbpp-395",
+    "mbpp-445",
+    "mmlu-00022",
+    "mmlu-00423",
+    "mmlu-01021",
+    "mmlu-01466",
+    "mmlu-02586",
+    "mmlu-03230",
+    "mmlu-04637",
+    "mmlu-05895",
+    "mmlu-06889",
+    "mmlu-13396",
+    "math-07",
+    "math-08",
+    "math-18",
+    "math-26",
+    "math-31",
+    "math-40",
+    "math-53",
+    "math-66",
+    "math-68",
+    "math-74",
+    "extraction-03",
+    "extraction-09",
+    "extraction-13",
+    "extraction-20",
+    "extraction-26",
+    "extraction-36",
+    "extraction-49",
+    "extraction-53",
+    "extraction-61",
+    "extraction-63"
+  ],
+  "decisions_sha256": "70f97dd77f5942210591fcbd3bc4b6308e8fb0cd3215ae74c08ac5624b57e079",
+  "summary": [
+    {
+      "format": "BF16",
+      "type": "code",
+      "tasks": 10,
+      "correct": 6,
+      "wrong": 2,
+      "partial": 2,
+      "pending": 0,
+      "accuracy": 0.6,
+      "mean_score": 0.6666666666666666,
+      "changed_answers": 0
+    },
+    {
+      "format": "BF16",
+      "type": "general_qa",
+      "tasks": 10,
+      "correct": 7,
+      "wrong": 3,
+      "partial": 0,
+      "pending": 0,
+      "accuracy": 0.7,
+      "mean_score": 0.7,
+      "changed_answers": 0
+    },
+    {
+      "format": "BF16",
+      "type": "math",
+      "tasks": 10,
+      "correct": 2,
+      "wrong": 2,
+      "partial": 6,
+      "pending": 0,
+      "accuracy": 0.2,
+      "mean_score": 0.4866666666666667,
+      "changed_answers": 0
+    },
+    {
+      "format": "BF16",
+      "type": "extraction",
+      "tasks": 10,
+      "correct": 0,
+      "wrong": 0,
+      "partial": 10,
+      "pending": 0,
+      "accuracy": 0.0,
+      "mean_score": 0.6411507936507936,
+      "changed_answers": 0
+    },
+    {
+      "format": "Q8_0",
+      "type": "code",
+      "tasks": 10,
+      "correct": 6,
+      "wrong": 1,
+      "partial": 3,
+      "pending": 0,
+      "accuracy": 0.6,
+      "mean_score": 0.7,
+      "changed_answers": 0
+    },
+    {
+      "format": "Q8_0",
+      "type": "general_qa",
+      "tasks": 10,
+      "correct": 6,
+      "wrong": 4,
+      "partial": 0,
+      "pending": 0,
+      "accuracy": 0.6,
+      "mean_score": 0.6,
+      "changed_answers": 0
+    },
+    {
+      "format": "Q8_0",
+      "type": "math",
+      "tasks": 10,
+      "correct": 3,
+      "wrong": 2,
+      "partial": 5,
+      "pending": 0,
+      "accuracy": 0.3,
+      "mean_score": 0.5283333333333333,
+      "changed_answers": 0
+    },
+    {
+      "format": "Q8_0",
+      "type": "extraction",
+      "tasks": 10,
+      "correct": 0,
+      "wrong": 0,
+      "partial": 10,
+      "pending": 0,
+      "accuracy": 0.0,
+      "mean_score": 0.5546825396825397,
+      "changed_answers": 0
+    },
+    {
+      "format": "Q4_0",
+      "type": "code",
+      "tasks": 10,
+      "correct": 5,
+      "wrong": 5,
+      "partial": 0,
+      "pending": 0,
+      "accuracy": 0.5,
+      "mean_score": 0.5,
+      "changed_answers": 0
+    },
+    {
+      "format": "Q4_0",
+      "type": "general_qa",
+      "tasks": 10,
+      "correct": 6,
+      "wrong": 4,
+      "partial": 0,
+      "pending": 0,
+      "accuracy": 0.6,
+      "mean_score": 0.6,
+      "changed_answers": 0
+    },
+    {
+      "format": "Q4_0",
+      "type": "math",
+      "tasks": 10,
+      "correct": 2,
+      "wrong": 3,
+      "partial": 5,
+      "pending": 0,
+      "accuracy": 0.2,
+      "mean_score": 0.4112698412698413,
+      "changed_answers": 0
+    },
+    {
+      "format": "Q4_0",
+      "type": "extraction",
+      "tasks": 10,
+      "correct": 0,
+      "wrong": 0,
+      "partial": 10,
+      "pending": 0,
+      "accuracy": 0.0,
+      "mean_score": 0.5475793650793651,
+      "changed_answers": 0
+    }
+  ],
+  "measurements": [
+    {
+      "format": "BF16",
+      "type": "code",
+      "responses": 30,
+      "stops": {
+        "eos": 30
+      },
+      "max_input_tokens": 325,
+      "max_output_tokens": 109,
+      "max_peak_rss_bytes": 6969655296,
+      "median_wall_ms": 1921.011229,
+      "median_predicted_ms": 1825.972
+    },
+    {
+      "format": "BF16",
+      "type": "general_qa",
+      "responses": 30,
+      "stops": {
+        "eos": 30
+      },
+      "max_input_tokens": 303,
+      "max_output_tokens": 7,
+      "max_peak_rss_bytes": 6975864832,
+      "median_wall_ms": 271.7791665,
+      "median_predicted_ms": 174.192
+    },
+    {
+      "format": "BF16",
+      "type": "math",
+      "responses": 30,
+      "stops": {
+        "eos": 30
+      },
+      "max_input_tokens": 244,
+      "max_output_tokens": 3053,
+      "max_peak_rss_bytes": 6976798720,
+      "median_wall_ms": 34690.6125,
+      "median_predicted_ms": 34559.443
+    },
+    {
+      "format": "BF16",
+      "type": "extraction",
+      "responses": 30,
+      "stops": {
+        "eos": 30
+      },
+      "max_input_tokens": 17177,
+      "max_output_tokens": 2673,
+      "max_peak_rss_bytes": 7029309440,
+      "median_wall_ms": 35888.6710005,
+      "median_predicted_ms": 26761.930500000002
+    },
+    {
+      "format": "Q8_0",
+      "type": "code",
+      "responses": 30,
+      "stops": {
+        "eos": 30
+      },
+      "max_input_tokens": 325,
+      "max_output_tokens": 113,
+      "max_peak_rss_bytes": 5055561728,
+      "median_wall_ms": 988.463396,
+      "median_predicted_ms": 896.5330000000001
+    },
+    {
+      "format": "Q8_0",
+      "type": "general_qa",
+      "responses": 30,
+      "stops": {
+        "eos": 30
+      },
+      "max_input_tokens": 303,
+      "max_output_tokens": 7,
+      "max_peak_rss_bytes": 5055807488,
+      "median_wall_ms": 211.600729,
+      "median_predicted_ms": 116.905
+    },
+    {
+      "format": "Q8_0",
+      "type": "math",
+      "responses": 30,
+      "stops": {
+        "eos": 27,
+        "limit": 3
+      },
+      "max_input_tokens": 244,
+      "max_output_tokens": 4096,
+      "max_peak_rss_bytes": 5057101824,
+      "median_wall_ms": 20013.8149375,
+      "median_predicted_ms": 19912.3515
+    },
+    {
+      "format": "Q8_0",
+      "type": "extraction",
+      "responses": 30,
+      "stops": {
+        "eos": 27,
+        "limit": 3
+      },
+      "max_input_tokens": 17177,
+      "max_output_tokens": 4096,
+      "max_peak_rss_bytes": 5132992512,
+      "median_wall_ms": 29686.201771,
+      "median_predicted_ms": 22295.01
+    },
+    {
+      "format": "Q4_0",
+      "type": "code",
+      "responses": 30,
+      "stops": {
+        "eos": 30
+      },
+      "max_input_tokens": 325,
+      "max_output_tokens": 153,
+      "max_peak_rss_bytes": 4134371328,
+      "median_wall_ms": 930.4781045,
+      "median_predicted_ms": 785.6375
+    },
+    {
+      "format": "Q4_0",
+      "type": "general_qa",
+      "responses": 30,
+      "stops": {
+        "eos": 30
+      },
+      "max_input_tokens": 303,
+      "max_output_tokens": 7,
+      "max_peak_rss_bytes": 4134486016,
+      "median_wall_ms": 146.915188,
+      "median_predicted_ms": 65.37950000000001
+    },
+    {
+      "format": "Q4_0",
+      "type": "math",
+      "responses": 30,
+      "stops": {
+        "eos": 27,
+        "limit": 3
+      },
+      "max_input_tokens": 244,
+      "max_output_tokens": 4096,
+      "max_peak_rss_bytes": 4136452096,
+      "median_wall_ms": 12308.611167,
+      "median_predicted_ms": 12194.882
+    },
+    {
+      "format": "Q4_0",
+      "type": "extraction",
+      "responses": 30,
+      "stops": {
+        "eos": 30
+      },
+      "max_input_tokens": 17177,
+      "max_output_tokens": 2205,
+      "max_peak_rss_bytes": 4211867648,
+      "median_wall_ms": 28024.935479,
+      "median_predicted_ms": 16713.139
+    }
+  ],
+  "review_count": 0
+}

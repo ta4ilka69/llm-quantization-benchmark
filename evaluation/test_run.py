@@ -5,14 +5,17 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
-from .__main__ import decisions, evaluate, save, summarize
-from .data import ROOT, SETS, VERSION, digest, load, read_run, records, references
+from .__main__ import decisions, evaluate, measurements, save, summarize
+from .data import ROOT, SETS, VERSION, digest, load, read_run, records, references, select
 
 
-def fixture(directory):
+def fixture(directory, subset=None):
     smoke = ROOT / "experiments/llama_cpp/smoke"
     tasks, datasets = load(SETS)
     config = json.loads((smoke / "config.json").read_text(encoding="utf-8"))
+    if subset is not None:
+        config["subset"] = subset
+        tasks = select(tasks, subset)
     snapshot = "".join(json.dumps(t, ensure_ascii=False, sort_keys=True) + "\n" for t in tasks)
     (directory / "tasks.jsonl").write_bytes(snapshot.encode())
     config.update(datasets=datasets, task_count=len(tasks), tasks_sha256=digest(snapshot))
@@ -34,6 +37,40 @@ def fixture(directory):
 
 
 class RunTests(unittest.TestCase):
+    def test_subset(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            directory = Path(tmp)
+            ids = ["math-26", "mmlu-00017", "math-07"]
+            fixture(directory, ids)
+            tasks, sources = references()
+            rows = list(read_run(directory, tasks, sources))
+            self.assertEqual(len(rows), 27)
+            stats = measurements(rows)
+            self.assertEqual(len(stats), 6)
+            self.assertEqual(sum(m["responses"] for m in stats), 27)
+            self.assertEqual(stats[0]["stops"], {"eos": 6})
+            self.assertGreater(stats[0]["median_predicted_ms"], 0)
+            self.assertEqual(rows, list(read_run(directory, tasks, sources, ids)))
+            scores, queue = evaluate(rows, tasks, None, {})
+            self.assertEqual(len(queue), 1)
+            for entry in summarize(scores):
+                self.assertEqual(entry["tasks"], 2 if entry["type"] == "math" else 1)
+            with self.assertRaisesRegex(ValueError, "Unexpected subset"):
+                list(read_run(directory, tasks, sources, ids[::-1]))
+
+            path = directory / "config.json"
+            config = json.loads(path.read_text(encoding="utf-8"))
+            for invalid in [[], ["unknown"], ids * 2, ids[:-1], ids[::-1], None]:
+                path.write_text(json.dumps(dict(config, subset=invalid)), encoding="utf-8")
+                with self.assertRaises(ValueError):
+                    list(read_run(directory, tasks, sources))
+            del config["subset"]
+            config["datasets"] = load([directory / "tasks.jsonl"])[1]
+            path.write_text(json.dumps(config), encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "Task prompts"):
+                list(read_run(directory, tasks, sources))
+            self.assertEqual(rows, list(read_run(directory, tasks, sources, ids)))
+
     def test_windows_sources(self):
         with tempfile.TemporaryDirectory() as tmp:
             directory = Path(tmp) / "Прогон Windows"
