@@ -70,6 +70,24 @@ class Tests(unittest.TestCase):
         task = self.tasks["math-58"]
         self.assertEqual(grade(task, "\n".join(f"{k}: {v}" for k, v in task["checks"].items()))["score"], 1)
 
+    def test_exact_probabilities(self):
+        for case, key, value, correct in [
+            ("math-70", "брак", "0,03", True),
+            ("math-70", "брак", "3/100", True),
+            ("math-74", "P(<1500)", "15%", True),
+            ("math-74", "P(<1500)", "0,1549", False),
+            ("math-66", "рост в процентах", "9,06251%", False),
+        ]:
+            with self.subTest(case=case, value=value):
+                task = self.tasks[case]
+                fields = {**task["checks"], key: value}
+                answer = "\n".join(f"{k}: {v}" for k, v in fields.items())
+                verdict = grade(task, answer)
+                self.assertEqual(verdict["score"] == 1, correct)
+                self.assertFalse(verdict["needs_review"])
+        task = self.tasks["math-74"]
+        self.assertTrue(grade(task, task["reference"].replace("0,15.", "0,1549."))["needs_review"])
+
     def test_facts(self):
         task = self.tasks["extraction-54"]
         for value in ["ORD-817", "не ORD-00817"]:

@@ -87,23 +87,35 @@ SCALAR = re.compile(r"[+-]?(?:[0-9]+(?:[.,][0-9]+)?|[0-9]+/[1-9][0-9]*)%?")
 DECIMAL = re.compile(r"(?<![\w.,])[+-]?[0-9]+[.,][0-9]+%?")
 
 
-def equivalent(value, expected):
+def equivalent(value, expected, *, exact=False, ratio=False):
     value, expected = normal(value), normal(expected)
     if not SCALAR.fullmatch(expected):
         return value == expected
     value = re.sub(r"(?<=\d) (?=\d{3}\b)", "", value)
-    if not SCALAR.fullmatch(value) or len(value) > 100 or value.endswith("%") != expected.endswith("%"):
+    if not SCALAR.fullmatch(value) or len(value) > 100:
+        return False
+    if not ratio and value.endswith("%") != expected.endswith("%"):
         return False
     actual = Fraction(value.rstrip("%").replace(",", "."))
     target = Fraction(expected.rstrip("%").replace(",", "."))
+    if ratio:
+        actual /= 100 if value.endswith("%") else 1
+        target /= 100 if expected.endswith("%") else 1
     digits = len(expected.rstrip("%").partition(".")[2])
-    if digits <= 1:
+    if exact or digits <= 1:
         return actual == target
     return abs(actual - target) < Fraction(1, 2 * 10**digits)
 
 
 def math_answer(task, answer):
     expected = task["checks"]
+    exact = task["id"] in {"math-66", "math-74"}
+
+    def matches(key, value):
+        ratio = ((task["id"] == "math-70" and key == "брак") or
+                 (task["id"] == "math-74" and key.startswith("P(")))
+        return equivalent(value, expected[key], exact=exact, ratio=ratio)
+
     ref = normal(task["reference"])
     text = normal(answer)
     # In a matching derivation allow more precision only for declared results.
@@ -116,7 +128,7 @@ def math_answer(task, answer):
             if actual == target:
                 continue
             target = target.replace(",", ".")
-            if target not in rounded or not equivalent(actual, target):
+            if target not in rounded or not equivalent(actual, target, exact=exact):
                 differences.append({"expected": target, "actual": actual})
         if not differences:
             return result(1, reason="matching_derivation")
@@ -136,7 +148,7 @@ def math_answer(task, answer):
         pattern = prefix + value + r"(?=\.?[ \t]*(?:$|[;\n]|, ))"
         values = re.findall(pattern, remaining, re.I)
         if len(values) == 1:
-            if equivalent(values[0], target):
+            if matches(key, values[0]):
                 matched.append(key)
             else:
                 different[key] = values[0]
@@ -145,7 +157,7 @@ def math_answer(task, answer):
                                    "math-70", "math-74", "math-75"}
     if numeric_only and not remaining.strip(" ;,.\n\t") and (matched or different):
         return result(len(matched) / len(expected), matched=matched, different=different)
-    if SCALAR.fullmatch(text) and not any(equivalent(text, val) for val in expected.values()):
+    if SCALAR.fullmatch(text) and not any(matches(key, text) for key in expected):
         return result(0, reason="wrong_number")
     return result(len(matched) / len(expected), True, matched=matched, different=different,
                   reason="verify_calculations_and_explanation")
@@ -167,7 +179,8 @@ def grade(task, answer, runner=None):
     if kind == "code":
         outcomes = run_tests(runner, task, text)
         passed = [i for i, status in enumerate(outcomes, 1) if status == "pass"]
-        review = any(s not in ("pass", "fail") for s in outcomes) or "```" in text
+        review = (any(s not in ("pass", "fail") for s in outcomes)
+                  or "```" in text or "assertion passed" in text or "_exit" in text)
         return result(len(passed) / len(outcomes), review, passed=passed, outcomes=outcomes,
                       total=len(outcomes), timeout="limit" in outcomes, format_ok="```" not in answer)
     if kind == "math":

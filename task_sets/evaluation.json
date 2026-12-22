@@ -22,5 +22,11 @@
       "count": 75
     }
   ],
-  "rubric_sha256": "cf2fb501f7dfd3c798dddbecc44d14c1f11d31d5616c9bbe2c60ddb6e344d7da"
+  "rubric_sha256": "cf2fb501f7dfd3c798dddbecc44d14c1f11d31d5616c9bbe2c60ddb6e344d7da",
+  "compatible_sources": {
+    "bec2629": {
+      "matematika.md": "8b5adbd4f6b4935ffe1b036f2b4976ffcc13d7d586cac198bdadac92a5db620d",
+      "izvlechenie-informacii.md": "35eda518bd671a626058c87a21caf61dc205018b4eda02100cbd2f078ab49240"
+    }
+  }
 }

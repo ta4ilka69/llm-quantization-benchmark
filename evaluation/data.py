@@ -65,8 +65,16 @@ def references():
 def read_run(directory, tasks, sources):
     groups = check(directory)
     config = json.loads((directory / "config.json").read_text(encoding="utf-8"))
-    if config["datasets"] != sources or list(records(directory / "tasks.jsonl")) != load(SETS)[0]:
-        raise ValueError("Different tasks or reference version")
+    # The runner can replay its own snapshot. Older --all-sets runs used
+    # the same prompts but different reference sections in both Markdown files.
+    if list(records(directory / "tasks.jsonl")) != load(SETS)[0]:
+        raise ValueError("Task prompts, IDs, types or order differ")
+    replay = [{"name": "tasks.jsonl", "count": len(tasks), "sha256": config["tasks_sha256"]}]
+    allowed = [sources, replay]
+    for hashes in VERSION["compatible_sources"].values():
+        allowed.append([dict(s, sha256=hashes.get(s["name"], s["sha256"])) for s in sources])
+    if config["datasets"] not in allowed:
+        raise ValueError("Unknown source dataset version")
     formats = config["order"][0]
     if (not formats or len(set(formats)) != len(formats)
             or any(sorted(order) != sorted(formats) for order in config["order"])):

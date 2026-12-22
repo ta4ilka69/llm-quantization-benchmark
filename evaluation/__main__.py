@@ -91,7 +91,8 @@ def main():
     tasks, datasets = references()
     rows = list(read_run(args.run, tasks, datasets))
     resolved = decisions(args.decisions)
-    meta = dict(**VERSION, sandbox=SETTINGS,
+    config = json.loads((args.run / "config.json").read_text(encoding="utf-8"))
+    meta = dict(**VERSION, sandbox=SETTINGS, run_datasets=config["datasets"],
                 inputs={name: sha256(args.run / name) for name in
                         ["config.json", "tasks.jsonl", "results.jsonl"]},
                 scripts={p.name: sha256(p) for p in Path(__file__).parent.glob("*.py")},

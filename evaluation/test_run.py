@@ -6,15 +6,15 @@ import unittest
 from unittest.mock import patch
 
 from .__main__ import decisions, evaluate, save, summarize
-from .data import ROOT, SETS, digest, load, read_run, records, references
+from .data import ROOT, SETS, VERSION, digest, load, read_run, records, references
 
 
 def fixture(directory):
     smoke = ROOT / "experiments/llama_cpp/smoke"
     tasks, datasets = load(SETS)
     config = json.loads((smoke / "config.json").read_text(encoding="utf-8"))
-    save(directory / "tasks.jsonl", tasks)
-    snapshot = (directory / "tasks.jsonl").read_text(encoding="utf-8")
+    snapshot = "".join(json.dumps(t, ensure_ascii=False, sort_keys=True) + "\n" for t in tasks)
+    (directory / "tasks.jsonl").write_bytes(snapshot.encode())
     config.update(datasets=datasets, task_count=len(tasks), tasks_sha256=digest(snapshot))
     (directory / "config.json").write_text(json.dumps(config), encoding="utf-8")
     references_by_id, _ = references()
@@ -34,6 +34,37 @@ def fixture(directory):
 
 
 class RunTests(unittest.TestCase):
+    def test_windows_sources(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            directory = Path(tmp) / "Прогон Windows"
+            directory.mkdir()
+            fixture(directory)
+            tasks, sources = references()
+            path = directory / "config.json"
+            config = json.loads(path.read_text(encoding="utf-8"))
+            config["platform"] = "Windows-11"
+            self.assertEqual(config["tasks_sha256"],
+                             "3bbafb0c1cba5742262d15e64f194fa517e12ed069e9baed2229df41513304c4")
+
+            def read(datasets):
+                config["datasets"] = datasets
+                path.write_bytes((json.dumps(config) + "\r\n").encode())
+                return list(read_run(directory, tasks, sources))
+
+            previous = VERSION["compatible_sources"]["bec2629"]
+            old = [dict(s, sha256=previous.get(s["name"], s["sha256"])) for s in sources]
+            current = read(sources)
+            self.assertEqual(read(old), current)
+            self.assertEqual(read(load([directory / "tasks.jsonl"])[1]), current)
+            with self.assertRaisesRegex(ValueError, "Unknown source"):
+                read(old[:3] + sources[3:])
+            snapshot = directory / "tasks.jsonl"
+            text = snapshot.read_text(encoding="utf-8").replace("Write a Python", "Change a Python", 1)
+            snapshot.write_bytes(text.encode())
+            config["tasks_sha256"] = digest(text)
+            with self.assertRaisesRegex(ValueError, "Task prompts"):
+                read(old)
+
     def test_run(self):
         with tempfile.TemporaryDirectory() as tmp:
             directory = Path(tmp)
