@@ -10,10 +10,11 @@ import sys
 import psutil
 
 from prepare import FORMATS, LLAMA_COMMIT, LOCAL, MODELS, REVISION, ROOT, SOURCE, describe, sha256
+from prompts import format_prompts
 from server import CONTEXT, FLAGS, SAMPLE_SECONDS, serve
 from tasks import SETS, chat, digest, load, select
 
-GENERATION = {"temperature": 0.0, "seed": 42, "n_predict": 512, "stream": False,
+GENERATION = {"temperature": 0.0, "seed": 42, "n_predict": 7168, "stream": False,
               "cache_prompt": False, "return_tokens": True, "samplers": ["temperature"]}
 ORDER = [FORMATS[i:] + FORMATS[:i] for i in range(len(FORMATS))]
 WARMUP = {"id": "__warmup__", "type": "warmup", "prompt": "Напиши только слово «старт»."}
@@ -57,17 +58,25 @@ def main():
     source.add_argument("--tasks", type=Path, nargs="+", help="JSONL or project Markdown files")
     source.add_argument("--all-sets", action="store_true", help="use all four project datasets")
     source.add_argument("--subset", type=Path, help="ordered project task IDs, one per line")
-    parser.add_argument("--max-tokens", type=int, default=GENERATION["n_predict"])
+    parser.add_argument("--prompt-version", choices=["v1", "v2"], help="project datasets only")
+    parser.add_argument("--max-tokens", type=int, help="default 7168, synthetic smoke 512")
     parser.add_argument("--models", type=Path, default=MODELS)
     parser.add_argument("--server", type=Path, default=LOCAL / "build/bin/llama-server")
     parser.add_argument("--output", type=Path)
     args = parser.parse_args()
+    project = args.all_sets or args.subset is not None
+    if args.prompt_version and not project:
+        parser.error("--prompt-version requires --subset or --all-sets")
+    if args.max_tokens is None:
+        args.max_tokens = GENERATION["n_predict"] if project or args.tasks else 512
     if not 0 < args.max_tokens < CONTEXT:
         parser.error("--max-tokens must be positive and smaller than the context")
     generation = dict(GENERATION, n_predict=args.max_tokens)
-    rows, sources = load(SETS if args.all_sets or args.subset else args.tasks or [])
+    rows, sources = load(SETS if project else args.tasks or [])
     if args.subset:
         rows = select(rows, args.subset.read_text(encoding="utf-8-sig").splitlines())
+    if project:
+        rows = format_prompts(rows, args.prompt_version or "v2")
     if any(row["id"] == WARMUP["id"] for row in rows):
         raise ValueError("Reserved warmup ID")
     server = args.server.resolve()
@@ -92,6 +101,8 @@ def main():
         "chat_template": chat("{prompt}"), "rss_interval_s": SAMPLE_SECONDS,
         "datasets": sources, "tasks_sha256": digest(snapshot), "task_count": len(rows),
     }
+    if project:
+        config["prompt_version"] = args.prompt_version or "v2"
     if args.subset:
         config["subset"] = [row["id"] for row in rows]
     (out / "config.json").write_text(json.dumps(config, ensure_ascii=False, indent=2) + "\n",

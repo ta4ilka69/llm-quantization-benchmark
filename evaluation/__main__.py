@@ -8,6 +8,7 @@ from statistics import mean, median
 from .data import VERSION, digest, read_run, records, references, sha256
 from .grading import grade
 from .sandbox import SETTINGS, sandbox
+from .structured import structured_grade
 
 
 def decisions(path):
@@ -31,8 +32,11 @@ def evaluate(rows, tasks, runner, resolved):
         # The same content gets the same ruling across formats and repeats.
         key = digest(json.dumps([task["id"], task["reference"], task.get("checks"),
                                  task.get("tests"), answer], ensure_ascii=False))
+        structured = (row.get("prompt_version") == "v2" and task["type"] in {"math", "extraction"})
+        if structured:
+            key = digest("v2:" + key)
         if key not in cache:
-            auto = grade(task, answer, runner)
+            auto = structured_grade(task, answer) if structured else grade(task, answer, runner)
             review = resolved.pop(key, None)
             if auto["needs_review"] and not review:
                 queue.append({"key": key, "id": task["id"], "answer": answer,
@@ -120,7 +124,7 @@ def main():
                 inputs={name: sha256(args.run / name) for name in
                         ["config.json", "tasks.jsonl", "results.jsonl"]},
                 scripts={p.name: sha256(p) for p in Path(__file__).parent.glob("*.py")},
-                primary_repeat=1, task_count=config["task_count"],
+                prompt_version=rows[0]["prompt_version"], primary_repeat=1, task_count=config["task_count"],
                 subset=config.get("subset", subset))
     if args.decisions:
         meta["decisions_sha256"] = sha256(args.decisions)

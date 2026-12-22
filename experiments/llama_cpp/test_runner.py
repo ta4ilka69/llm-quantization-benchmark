@@ -4,6 +4,7 @@ import tempfile
 import unittest
 from unittest.mock import Mock
 
+from prompts import format_prompts
 from run import CONTEXT, GENERATION, ORDER, run_task
 from tasks import SETS, chat, load, read_tasks
 
@@ -16,6 +17,17 @@ class TaskTests(unittest.TestCase):
         for row in rows:
             self.assertEqual(set(row), {"id", "type", "prompt"})
             self.assertNotIn("**Ответ**", row["prompt"])
+
+    def test_versions(self):
+        rows, _ = load(SETS)
+        self.assertEqual(GENERATION["n_predict"], 7168)
+        self.assertEqual(format_prompts(rows, "v1"), rows)
+        with self.assertRaises(ValueError):
+            format_prompts(rows, "unknown")
+        for old, new in zip(rows, format_prompts(rows, "v2"), strict=True):
+            self.assertEqual(old != new, old["type"] in {"extraction", "math"})
+            self.assertTrue(new["prompt"].startswith(old["prompt"]))
+            self.assertEqual(set(new), {"id", "type", "prompt"})
 
     def test_input_boundaries(self):
         text = "## Задача 01. Title\n**Задание**\nA\nB\n**Ответ**\nsecret"

@@ -64,5 +64,5 @@ ids=experiments/llama_cpp/pilot.txt
 Без `--decisions` в новом каталоге появится исходная очередь проверки. Для новой генерации на тех же 40 заданиях из корня проекта
 
 ```bash
-experiments/llama_cpp/.local/venv/bin/python experiments/llama_cpp/run.py --subset experiments/llama_cpp/pilot.txt --max-tokens 7168 --output experiments/llama_cpp/runs/pilot-7168
+experiments/llama_cpp/.local/venv/bin/python experiments/llama_cpp/run.py --subset experiments/llama_cpp/pilot.txt --prompt-version v1 --max-tokens 7168 --output experiments/llama_cpp/runs/pilot-7168
 ```
